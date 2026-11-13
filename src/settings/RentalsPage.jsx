@@ -1,0 +1,160 @@
+import { useCallback, useReducer, useState } from 'react';
+import { useSelector } from 'react-redux';
+import dayjs from 'dayjs';
+import {
+  Box,
+  Chip,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  Table,
+  TableRow,
+  TableCell,
+  TableHead,
+  TableBody,
+} from '@mui/material';
+import { useAsyncTask, useScrollToLoad, pageSize } from '../reactHelper';
+import { useTranslation } from '../common/components/LocalizationProvider';
+import PageLayout from '../common/components/PageLayout';
+import SettingsMenu from './components/SettingsMenu';
+import AddFab from './components/AddFab';
+import CollectionActions from './components/CollectionActions';
+import TableShimmer from '../common/components/TableShimmer';
+import useSettingsStyles from './common/useSettingsStyles';
+import fetchOrThrow from '../common/util/fetchOrThrow';
+import { formatTime } from '../common/util/formatter';
+
+export const rentalStatuses = ['scheduled', 'active', 'finished', 'cancelled'];
+
+const statusColors = {
+  scheduled: 'info',
+  active: 'success',
+  finished: 'default',
+  cancelled: 'default',
+};
+
+export const statusKey = (status) =>
+  `rentalStatus${status.charAt(0).toUpperCase()}${status.slice(1)}`;
+
+export const isOverdue = (rental) =>
+  rental.status === 'active' && dayjs(rental.endTime).isBefore(dayjs());
+
+export const RentalStatusChip = ({ rental }) => {
+  const t = useTranslation();
+  if (isOverdue(rental)) {
+    return <Chip size="small" color="error" label={t('rentalOverdue')} />;
+  }
+  return (
+    <Chip
+      size="small"
+      color={statusColors[rental.status] || 'default'}
+      label={t(statusKey(rental.status))}
+    />
+  );
+};
+
+const RentalsPage = () => {
+  const { classes } = useSettingsStyles();
+  const t = useTranslation();
+
+  const devices = useSelector((state) => state.devices.items);
+
+  const [reloadKey, reload] = useReducer((k) => k + 1, 0);
+  const [items, setItems] = useState([]);
+  const [drivers, setDrivers] = useState({});
+  const [status, setStatus] = useState('');
+  const [hasMore, setHasMore] = useState(true);
+
+  useAsyncTask(async ({ signal }) => {
+    const response = await fetchOrThrow('api/drivers', { signal });
+    const data = await response.json();
+    setDrivers(Object.fromEntries(data.map((driver) => [driver.id, driver])));
+  }, []);
+
+  const loadItems = useCallback(
+    async (offset, signal) => {
+      const query = new URLSearchParams({ limit: pageSize, offset });
+      if (status) {
+        query.append('status', status);
+      }
+      const response = await fetchOrThrow(`api/rentals?${query.toString()}`, { signal });
+      const data = await response.json();
+      setItems((previous) => (offset ? [...previous, ...data] : data));
+      setHasMore(data.length >= pageSize);
+    },
+    [status],
+  );
+
+  const sentinelRef = useScrollToLoad(() => loadItems(items.length));
+
+  useAsyncTask(
+    async ({ signal }) => {
+      void reloadKey;
+      setItems([]);
+      await loadItems(0, signal);
+    },
+    [reloadKey, loadItems],
+  );
+
+  return (
+    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'rentalTitle']}>
+      <Box sx={{ p: 2 }}>
+        <FormControl size="small" sx={{ minWidth: 200 }}>
+          <InputLabel>{t('rentalStatus')}</InputLabel>
+          <Select
+            label={t('rentalStatus')}
+            value={status}
+            onChange={(event) => setStatus(event.target.value)}
+          >
+            <MenuItem value="">&nbsp;</MenuItem>
+            {rentalStatuses.map((value) => (
+              <MenuItem key={value} value={value}>
+                {t(statusKey(value))}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Box>
+      <Table className={classes.table}>
+        <TableHead>
+          <TableRow>
+            <TableCell>{t('rentalVehicle')}</TableCell>
+            <TableCell>{t('rentalRenter')}</TableCell>
+            <TableCell>{t('rentalStart')}</TableCell>
+            <TableCell>{t('rentalEnd')}</TableCell>
+            <TableCell>{t('rentalStatus')}</TableCell>
+            <TableCell className={classes.columnAction} />
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {items.map((item) => (
+            <TableRow key={item.id}>
+              <TableCell>{devices[item.deviceId]?.name || item.deviceId}</TableCell>
+              <TableCell>{drivers[item.driverId]?.name || item.driverId}</TableCell>
+              <TableCell>{formatTime(item.startTime, 'minutes')}</TableCell>
+              <TableCell>{formatTime(item.endTime, 'minutes')}</TableCell>
+              <TableCell>
+                <RentalStatusChip rental={item} />
+              </TableCell>
+              <TableCell className={classes.columnAction} padding="none">
+                <CollectionActions
+                  itemId={item.id}
+                  editPath="/settings/rental"
+                  endpoint="rentals"
+                  onReload={reload}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+          {hasMore && (
+            <TableShimmer ref={items.length > 0 ? sentinelRef : null} columns={6} endAction />
+          )}
+        </TableBody>
+      </Table>
+      <AddFab editPath="/settings/rental" />
+    </PageLayout>
+  );
+};
+
+export default RentalsPage;

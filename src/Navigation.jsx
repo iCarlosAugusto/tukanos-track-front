@@ -31,6 +31,8 @@ const SummaryReportPage = lazy(() => import('./reports/SummaryReportPage'));
 const ChartReportPage = lazy(() => import('./reports/ChartReportPage'));
 const DriversPage = lazy(() => import('./settings/DriversPage'));
 const DriverPage = lazy(() => import('./settings/DriverPage'));
+const RentalsPage = lazy(() => import('./settings/RentalsPage'));
+const RentalPage = lazy(() => import('./settings/RentalPage'));
 const ProtocolsPage = lazy(() => import('./settings/ProtocolsPage'));
 const CalendarsPage = lazy(() => import('./settings/CalendarsPage'));
 const CalendarPage = lazy(() => import('./settings/CalendarPage'));
@@ -161,6 +163,9 @@ const Navigation = () => {
             <Route path="drivers" element={<DriversPage />} />
             <Route path="driver/:id" element={<DriverPage />} />
             <Route path="driver" element={<DriverPage />} />
+            <Route path="rentals" element={<RentalsPage />} />
+            <Route path="rental/:id" element={<RentalPage />} />
+            <Route path="rental" element={<RentalPage />} />
             <Route path="geofence/:id" element={<GeofencePage />} />
             <Route path="geofence" element={<GeofencePage />} />
             <Route path="groups" element={<GroupsPage />} />

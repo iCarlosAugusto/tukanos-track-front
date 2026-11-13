@@ -15,6 +15,7 @@ import HelpIcon from '@mui/icons-material/Help';
 import PaymentIcon from '@mui/icons-material/Payment';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import CalculateIcon from '@mui/icons-material/Calculate';
+import CarRentalIcon from '@mui/icons-material/CarRental';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useTranslation } from '../../common/components/LocalizationProvider';
@@ -84,6 +85,14 @@ const SettingsMenu = () => {
                 link="/settings/drivers"
                 icon={<PersonIcon />}
                 selected={location.pathname.startsWith('/settings/driver')}
+              />
+            )}
+            {!features.disableDrivers && (
+              <MenuItem
+                title={t('rentalTitle')}
+                link="/settings/rentals"
+                icon={<CarRentalIcon />}
+                selected={location.pathname.startsWith('/settings/rental')}
               />
             )}
             {!features.disableCalendars && (
