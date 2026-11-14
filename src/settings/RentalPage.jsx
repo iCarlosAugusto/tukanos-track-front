@@ -75,14 +75,18 @@ const RentalSummaryTable = ({ rental, reloadKey }) => {
   const distance = (value) =>
     `${distanceFromMeters(value, distanceUnit)} ${distanceUnitString(distanceUnit, t)}`;
 
+  let distanceText;
+  if (summary.startPending) {
+    distanceText = summary.status === 'active' ? t('rentalStartPending') : t('rentalNoPositions');
+  } else if (summary.live) {
+    distanceText = `${distance(summary.distance)} (${t('rentalLive')})`;
+  } else {
+    distanceText = distance(summary.distance);
+  }
+
   const rows = [
     [t('rentalDays'), summary.days],
-    [
-      t('rentalDistance'),
-      summary.live
-        ? `${distance(summary.distance)} (${t('rentalLive')})`
-        : distance(summary.distance),
-    ],
+    [t('rentalDistance'), distanceText],
     [
       t('rentalAllowance'),
       summary.unlimited ? t('rentalAllowanceUnlimited') : distance(summary.allowance),
