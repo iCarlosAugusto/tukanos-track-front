@@ -16,6 +16,9 @@ const messageKeys = {
   'Only active rentals can be returned': 'rentalErrorReturnStatus',
   'Only scheduled rentals can be cancelled': 'rentalErrorCancelStatus',
   'A driver with this document already exists': 'driverErrorDocument',
+  'Invalid CPF or CNPJ': 'driverDocumentInvalid',
+  'Invalid mobile phone number': 'driverPhoneInvalid',
+  'Invalid email address': 'driverEmailInvalid',
   'Rental has financial entries': 'rentalErrorHasEntries',
   'Unknown entry type': 'rentalErrorEntryType',
   'Amount must be greater than zero': 'rentalErrorAmount',
@@ -30,6 +33,8 @@ const messageKeys = {
   'Refund is larger than the renter credit': 'rentalErrorRefund',
   'Charges are already posted': 'rentalErrorChargesPosted',
   'Charges are posted when the vehicle is returned': 'rentalErrorChargesNotReturned',
+  'Unsupported image type': 'imageErrorUnsupported',
+  'Image size limit exceeded': 'imageErrorSize',
 };
 
 const translateApiError = (message, t) => {

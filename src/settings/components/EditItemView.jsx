@@ -63,7 +63,8 @@ const EditItemView = ({
       });
 
       if (onItemSaved) {
-        onItemSaved(await response.json());
+        // Tukanos: awaited, so that work after the save (e.g. license photos) ends before leaving.
+        await onItemSaved(await response.json());
       }
       navigate(-1);
     } finally {
