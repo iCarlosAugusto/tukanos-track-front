@@ -118,9 +118,13 @@
   "rentalErrorReverseMissing": "Lançamento a estornar não encontrado.",
   "rentalErrorReverseReversal": "Um estorno não pode ser estornado.",
   "rentalErrorAlreadyReversed": "Este lançamento já foi estornado.",
-  "rentalErrorDepositShort": "A caução retida não é suficiente.",
+  "rentalErrorDepositShort": "O valor é maior que a caução retida.",
   "rentalErrorDepositBalance": "A caução só pode pagar um saldo em aberto.",
   "rentalErrorRefund": "A devolução é maior que o crédito do locatário.",
   "rentalErrorChargesPosted": "As cobranças já foram lançadas.",
-  "rentalErrorChargesNotReturned": "As cobranças são lançadas na devolução do veículo."
+  "rentalErrorChargesNotReturned": "As cobranças são lançadas na devolução do veículo.",
+  "rentalDepositContract": "Caução do contrato",
+  "rentalDepositToReceive": "Caução ainda não recebida",
+  "rentalDepositNoneHeld": "Nenhuma caução foi recebida ainda. Registre primeiro a caução recebida; depois ela pode ser usada ou devolvida.",
+  "rentalErrorNoDeposit": "Nenhuma caução foi registrada como recebida nesta locação. Registre a caução recebida antes de usá-la ou devolvê-la."
 }

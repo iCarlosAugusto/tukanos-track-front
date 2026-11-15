@@ -118,9 +118,13 @@
   "rentalErrorReverseMissing": "Entry to reverse not found.",
   "rentalErrorReverseReversal": "A reversal can not be reversed.",
   "rentalErrorAlreadyReversed": "This entry is already reversed.",
-  "rentalErrorDepositShort": "The held deposit is not enough.",
+  "rentalErrorDepositShort": "The amount is larger than the held deposit.",
   "rentalErrorDepositBalance": "The deposit can only pay an open balance.",
   "rentalErrorRefund": "The refund is larger than the renter credit.",
   "rentalErrorChargesPosted": "Charges were already posted.",
-  "rentalErrorChargesNotReturned": "Charges are posted when the vehicle is returned."
+  "rentalErrorChargesNotReturned": "Charges are posted when the vehicle is returned.",
+  "rentalDepositContract": "Deposit in the contract",
+  "rentalDepositToReceive": "Deposit not received yet",
+  "rentalDepositNoneHeld": "No deposit was received yet. Register the received deposit first; then it can be used or given back.",
+  "rentalErrorNoDeposit": "No deposit was registered as received in this rental. Register the received deposit before using or giving it back."
 }

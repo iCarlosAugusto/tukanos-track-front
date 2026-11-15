@@ -3,6 +3,7 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
+  Alert,
   Box,
   Button,
   Chip,
@@ -84,9 +85,25 @@ const actionGroups = {
   deposit: ['deposit', 'depositApplied', 'depositRefund'],
 };
 
+// Deposit asked in the contract and not received yet.
+const depositToReceive = (rental, statement) =>
+  Math.max((rental.depositAmount || 0) - statement.depositReceived, 0);
+
+// Only the options that can succeed: the deposit can be used or given back once it was received.
+const availableTypes = (group, statement) =>
+  actionGroups[group].filter((type) => {
+    if (type === 'depositApplied') {
+      return statement.depositHeld > 0 && statement.balance > 0;
+    }
+    if (type === 'depositRefund') {
+      return statement.depositHeld > 0;
+    }
+    return true;
+  });
+
 const EntryDialog = ({ group, statement, rental, onClose, onSaved }) => {
   const t = useTranslation();
-  const types = actionGroups[group];
+  const types = availableTypes(group, statement);
 
   const suggestedAmount = (type) => {
     const balance = statement.balance;
@@ -96,7 +113,7 @@ const EntryDialog = ({ group, statement, rental, onClose, onSaved }) => {
       case 'refund':
         return Math.max(-balance, 0);
       case 'deposit':
-        return rental.depositAmount || 0;
+        return depositToReceive(rental, statement);
       case 'depositApplied':
         return Math.min(statement.depositHeld, Math.max(balance, 0));
       case 'depositRefund':
@@ -140,6 +157,9 @@ const EntryDialog = ({ group, statement, rental, onClose, onSaved }) => {
       <DialogContent
         sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '8px !important' }}
       >
+        {group === 'deposit' && statement.depositHeld <= 0 && (
+          <Alert severity="info">{t('rentalDepositNoneHeld')}</Alert>
+        )}
         {types.length > 1 && (
           <FormControl>
             <InputLabel>{t('sharedType')}</InputLabel>
@@ -363,10 +383,14 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
   ].filter(([, value]) => value !== 0);
 
   const deposit = [
+    [t('rentalDepositContract'), rental.depositAmount || 0],
     [t('rentalDepositReceived'), statement.depositReceived],
     [t('rentalDepositAppliedTotal'), statement.depositApplied],
     [t('rentalDepositRefunded'), statement.depositRefunded],
   ].filter(([, value]) => value !== 0);
+
+  const toReceive = depositToReceive(rental, statement);
+  const showDeposit = (rental.depositAmount || 0) > 0 || statement.depositReceived > 0;
 
   const canPostCharges = rental.status === 'finished' && !statement.chargesPosted && !readonly;
 
@@ -424,7 +448,7 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
                 <TableCell align="right">{formatMoney(value)}</TableCell>
               </TableRow>
             ))}
-            {statement.depositReceived > 0 && (
+            {showDeposit && (
               <TableRow>
                 <TableCell>
                   <Typography variant="subtitle2">{t('rentalDepositHeld')}</Typography>
@@ -436,6 +460,11 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
             )}
           </TableBody>
         </Table>
+        {toReceive > 0 && rental.status !== 'cancelled' && (
+          <Alert severity="warning">
+            {`${t('rentalDepositToReceive')}: ${formatMoney(toReceive)}`}
+          </Alert>
+        )}
         {!readonly && (
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {canPostCharges && (

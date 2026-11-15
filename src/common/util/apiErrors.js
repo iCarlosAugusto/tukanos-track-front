@@ -25,6 +25,7 @@ const messageKeys = {
   'A reversal can not be reversed': 'rentalErrorReverseReversal',
   'Entry is already reversed': 'rentalErrorAlreadyReversed',
   'Deposit is not enough': 'rentalErrorDepositShort',
+  'No deposit was received': 'rentalErrorNoDeposit',
   'Deposit can only pay an open balance': 'rentalErrorDepositBalance',
   'Refund is larger than the renter credit': 'rentalErrorRefund',
   'Charges are already posted': 'rentalErrorChargesPosted',
