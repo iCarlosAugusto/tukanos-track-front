@@ -16,6 +16,19 @@ const messageKeys = {
   'Only active rentals can be returned': 'rentalErrorReturnStatus',
   'Only scheduled rentals can be cancelled': 'rentalErrorCancelStatus',
   'A driver with this document already exists': 'driverErrorDocument',
+  'Rental has financial entries': 'rentalErrorHasEntries',
+  'Unknown entry type': 'rentalErrorEntryType',
+  'Amount must be greater than zero': 'rentalErrorAmount',
+  'Description is required': 'rentalErrorDescription',
+  'Payment method is required': 'rentalErrorMethod',
+  'Entry to reverse not found': 'rentalErrorReverseMissing',
+  'A reversal can not be reversed': 'rentalErrorReverseReversal',
+  'Entry is already reversed': 'rentalErrorAlreadyReversed',
+  'Deposit is not enough': 'rentalErrorDepositShort',
+  'Deposit can only pay an open balance': 'rentalErrorDepositBalance',
+  'Refund is larger than the renter credit': 'rentalErrorRefund',
+  'Charges are already posted': 'rentalErrorChargesPosted',
+  'Charges are posted when the vehicle is returned': 'rentalErrorChargesNotReturned',
 };
 
 const translateApiError = (message, t) => {

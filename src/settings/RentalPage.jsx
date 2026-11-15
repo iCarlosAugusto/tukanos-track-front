@@ -32,10 +32,12 @@ import { useTranslation } from '../common/components/LocalizationProvider';
 import { useAttributePreference } from '../common/util/preferences';
 import { distanceFromMeters, distanceToMeters, distanceUnitString } from '../common/util/converter';
 import { formatTime } from '../common/util/formatter';
+import { formatMoney, fromCents, toCents } from '../common/util/money';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import { useAsyncTask, useCatch } from '../reactHelper';
 import useSettingsStyles from './common/useSettingsStyles';
 import { RentalStatusChip } from './RentalsPage';
+import RentalStatementView from './components/RentalStatementView';
 
 const allowanceTypes = {
   unlimited: 'rentalAllowanceUnlimited',
@@ -45,12 +47,6 @@ const allowanceTypes = {
 
 const toInput = (value) => (value ? dayjs(value).locale('en').format('YYYY-MM-DDTHH:mm') : '');
 const fromInput = (value) => (value ? dayjs(value).toISOString() : null);
-
-const formatMoney = (value) =>
-  Number(value || 0).toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
 const isOpen = (item) => !item.id || item.status === 'scheduled' || item.status === 'active';
 
@@ -128,6 +124,8 @@ const RentalPage = () => {
       allowanceType: 'unlimited',
       distanceAllowance: 0,
       extraDistancePrice: 0,
+      dailyPrice: 0,
+      depositAmount: 0,
     };
   }, []);
 
@@ -221,6 +219,13 @@ const RentalPage = () => {
               </AccordionDetails>
             </Accordion>
           )}
+          {item.id && (
+            <RentalStatementView
+              rental={item}
+              reloadKey={summaryKey}
+              onChanged={() => setSummaryKey((key) => key + 1)}
+            />
+          )}
           <Accordion defaultExpanded={!item.id}>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Typography variant="subtitle1">{t('sharedRequired')}</Typography>
@@ -256,9 +261,25 @@ const RentalPage = () => {
           </Accordion>
           <Accordion defaultExpanded={!item.id}>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant="subtitle1">{t('rentalAllowanceType')}</Typography>
+              <Typography variant="subtitle1">{t('rentalValues')}</Typography>
             </AccordionSummary>
             <AccordionDetails className={classes.details}>
+              <TextField
+                type="number"
+                value={fromCents(item.dailyPrice)}
+                onChange={(event) => setItem({ ...item, dailyPrice: toCents(event.target.value) })}
+                label={t('rentalDailyPrice')}
+                slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
+              />
+              <TextField
+                type="number"
+                value={fromCents(item.depositAmount)}
+                onChange={(event) =>
+                  setItem({ ...item, depositAmount: toCents(event.target.value) })
+                }
+                label={t('rentalDepositAmount')}
+                slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
+              />
               <FormControl>
                 <InputLabel>{t('rentalAllowanceType')}</InputLabel>
                 <Select
@@ -291,11 +312,15 @@ const RentalPage = () => {
                   />
                   <TextField
                     type="number"
-                    value={item.extraDistancePrice ?? 0}
+                    value={fromCents(item.extraDistancePrice)}
                     onChange={(event) =>
-                      setItem({ ...item, extraDistancePrice: Number(event.target.value) })
+                      setItem({
+                        ...item,
+                        extraDistancePrice: Math.round(Number(event.target.value) * 10000) / 100,
+                      })
                     }
                     label={t('rentalExtraDistancePrice')}
+                    slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
                   />
                 </>
               )}
