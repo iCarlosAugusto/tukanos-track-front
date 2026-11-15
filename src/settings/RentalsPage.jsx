@@ -1,5 +1,6 @@
 import { useCallback, useReducer, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import {
   Box,
@@ -8,6 +9,8 @@ import {
   InputLabel,
   MenuItem,
   Select,
+  Tab,
+  Tabs,
   Table,
   TableRow,
   TableCell,
@@ -24,6 +27,7 @@ import TableShimmer from '../common/components/TableShimmer';
 import useSettingsStyles from './common/useSettingsStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import { formatTime } from '../common/util/formatter';
+import RentalDashboardView from './components/RentalDashboardView';
 
 export const rentalStatuses = ['scheduled', 'active', 'finished', 'cancelled'];
 
@@ -54,11 +58,9 @@ export const RentalStatusChip = ({ rental }) => {
   );
 };
 
-const RentalsPage = () => {
+const RentalList = ({ devices }) => {
   const { classes } = useSettingsStyles();
   const t = useTranslation();
-
-  const devices = useSelector((state) => state.devices.items);
 
   const [reloadKey, reload] = useReducer((k) => k + 1, 0);
   const [items, setItems] = useState([]);
@@ -98,7 +100,7 @@ const RentalsPage = () => {
   );
 
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'rentalTitle']}>
+    <>
       <Box sx={{ p: 2 }}>
         <FormControl size="small" sx={{ minWidth: 200 }}>
           <InputLabel>{t('rentalStatus')}</InputLabel>
@@ -152,6 +154,35 @@ const RentalsPage = () => {
           )}
         </TableBody>
       </Table>
+    </>
+  );
+};
+
+// The dashboard by default; the tab is kept in the address so that going back from a rental
+// returns to the same tab.
+const RentalsPage = () => {
+  const t = useTranslation();
+  const devices = useSelector((state) => state.devices.items);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get('tab') === 'list' ? 'list' : 'dashboard';
+
+  return (
+    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'rentalTitle']}>
+      <Tabs
+        value={tab}
+        onChange={(_, value) =>
+          setSearchParams(value === 'list' ? { tab: value } : {}, { replace: true })
+        }
+        sx={{ px: 2, borderBottom: 1, borderColor: 'divider' }}
+      >
+        <Tab value="dashboard" label={t('rentalDashboard')} />
+        <Tab value="list" label={t('rentalList')} />
+      </Tabs>
+      {tab === 'dashboard' ? (
+        <RentalDashboardView devices={devices} />
+      ) : (
+        <RentalList devices={devices} />
+      )}
       <AddFab editPath="/settings/rental" />
     </PageLayout>
   );
