@@ -34,6 +34,7 @@ const DriverPage = lazy(() => import('./settings/DriverPage'));
 const RentalsPage = lazy(() => import('./settings/RentalsPage'));
 const RentalPage = lazy(() => import('./settings/RentalPage'));
 const CashierPage = lazy(() => import('./settings/CashierPage'));
+const PaymentAccountPage = lazy(() => import('./settings/PaymentAccountPage'));
 const ProtocolsPage = lazy(() => import('./settings/ProtocolsPage'));
 const CalendarsPage = lazy(() => import('./settings/CalendarsPage'));
 const CalendarPage = lazy(() => import('./settings/CalendarPage'));
@@ -168,6 +169,7 @@ const Navigation = () => {
             <Route path="rental/:id" element={<RentalPage />} />
             <Route path="rental" element={<RentalPage />} />
             <Route path="cashier" element={<CashierPage />} />
+            <Route path="payment" element={<PaymentAccountPage />} />
             <Route path="geofence/:id" element={<GeofencePage />} />
             <Route path="geofence" element={<GeofencePage />} />
             <Route path="groups" element={<GroupsPage />} />

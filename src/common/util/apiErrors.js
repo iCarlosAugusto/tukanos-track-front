@@ -35,6 +35,17 @@ const messageKeys = {
   'Charges are posted when the vehicle is returned': 'rentalErrorChargesNotReturned',
   'Unsupported image type': 'imageErrorUnsupported',
   'Image size limit exceeded': 'imageErrorSize',
+  'Renter email is required for the customer access': 'customerAccessErrorEmailRequired',
+  'Email is not configured on the server': 'customerAccessErrorMail',
+  'Email already used by another user': 'customerAccessErrorEmailUsed',
+  'Customer site URL is not configured on the server': 'customerAccessErrorSiteUrl',
+  'Renters sign in at the customer site': 'customerErrorPanelLogin',
+  'Choose the payment provider': 'paymentErrorProvider',
+  'Unknown payment provider': 'paymentErrorProvider',
+  'Save the payment account first': 'paymentErrorSaveFirst',
+  'The file is empty': 'paymentErrorFileEmpty',
+  'The file is too large': 'paymentErrorFileLarge',
+  'Only the rental company user can change the payment account': 'paymentCompanyOnly',
 };
 
 const translateApiError = (message, t) => {

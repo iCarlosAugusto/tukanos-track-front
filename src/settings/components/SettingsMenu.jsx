@@ -17,6 +17,7 @@ import CampaignIcon from '@mui/icons-material/Campaign';
 import CalculateIcon from '@mui/icons-material/Calculate';
 import CarRentalIcon from '@mui/icons-material/CarRental';
 import PointOfSaleIcon from '@mui/icons-material/PointOfSale';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useTranslation } from '../../common/components/LocalizationProvider';
@@ -102,6 +103,14 @@ const SettingsMenu = () => {
                 link="/settings/cashier"
                 icon={<PointOfSaleIcon />}
                 selected={location.pathname.startsWith('/settings/cashier')}
+              />
+            )}
+            {!features.disableDrivers && (
+              <MenuItem
+                title={t('paymentAccount')}
+                link="/settings/payment"
+                icon={<AccountBalanceIcon />}
+                selected={location.pathname.startsWith('/settings/payment')}
               />
             )}
             {!features.disableCalendars && (

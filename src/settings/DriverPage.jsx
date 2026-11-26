@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import TextField from '@mui/material/TextField';
@@ -10,6 +10,7 @@ import DriverLicensePhotos, {
   LICENSE_SIDES,
   uploadLicensePhoto,
 } from './components/DriverLicensePhotos';
+import DriverCustomerAccess from './components/DriverCustomerAccess';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import MaskedTextField from '../common/components/MaskedTextField';
 import {
@@ -38,6 +39,14 @@ const DriverPage = () => {
   // License photos chosen before a new driver exists, sent once it is saved.
   const [pendingPhotos, setPendingPhotos] = useState({});
   const [uploading, setUploading] = useState(false);
+
+  // Email as stored on the server: the customer access invitation is sent to it.
+  const [savedEmail, setSavedEmail] = useState();
+  useEffect(() => {
+    if (item?.id && savedEmail === undefined) {
+      setSavedEmail(item.email || '');
+    }
+  }, [item, savedEmail]);
 
   // Renter fields are optional, but a filled one must be valid (the server checks it again).
   const renterErrors = {
@@ -186,6 +195,20 @@ const DriverPage = () => {
               />
             </AccordionDetails>
           </Accordion>
+          {item.id && (
+            <Accordion>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography variant="subtitle1">{t('customerAccess')}</Typography>
+              </AccordionSummary>
+              <AccordionDetails className={classes.details}>
+                <DriverCustomerAccess
+                  driverId={item.id}
+                  savedEmail={savedEmail}
+                  currentEmail={item.email}
+                />
+              </AccordionDetails>
+            </Accordion>
+          )}
           <EditAttributesAccordion
             attributes={item.attributes}
             setAttributes={(attributes) => setItem({ ...item, attributes })}
