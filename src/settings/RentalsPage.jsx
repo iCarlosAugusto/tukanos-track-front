@@ -16,6 +16,7 @@ import {
   TableCell,
   TableHead,
   TableBody,
+  Tooltip,
 } from '@mui/material';
 import { useAsyncTask, useScrollToLoad, pageSize } from '../reactHelper';
 import { useTranslation } from '../common/components/LocalizationProvider';
@@ -27,6 +28,7 @@ import TableShimmer from '../common/components/TableShimmer';
 import useSettingsStyles from './common/useSettingsStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import { formatTime } from '../common/util/formatter';
+import { formatMoney } from '../common/util/money';
 import RentalDashboardView from './components/RentalDashboardView';
 
 export const rentalStatuses = ['scheduled', 'active', 'finished', 'cancelled'];
@@ -43,6 +45,40 @@ export const statusKey = (status) =>
 
 export const isOverdue = (rental) =>
   rental.status === 'active' && dayjs(rental.endTime).isBefore(dayjs());
+
+const paymentColors = { overdue: 'error', due: 'warning', current: 'info', paid: 'success' };
+const paymentKeys = {
+  overdue: 'rentalPaymentOverdue',
+  due: 'rentalPaymentDue',
+  current: 'rentalPaymentCurrent',
+  paid: 'rentalPaymentPaid',
+};
+
+// Nothing to show for a cancelled rental with no money left to settle. The next installment, when
+// there is one, is in the tooltip.
+export const RentalPaymentChip = ({ rental, payment }) => {
+  const t = useTranslation();
+  if (!payment || (rental.status === 'cancelled' && payment.balance === 0)) {
+    return null;
+  }
+  const chip = (
+    <Chip
+      size="small"
+      variant="outlined"
+      color={paymentColors[payment.status]}
+      label={t(paymentKeys[payment.status])}
+    />
+  );
+  if (!payment.nextDueTime) {
+    return chip;
+  }
+  const title = `${t('rentalNextDue')}: ${formatTime(payment.nextDueTime, 'date')} · ${formatMoney(payment.nextDueAmount)}`;
+  return (
+    <Tooltip title={title}>
+      <span>{chip}</span>
+    </Tooltip>
+  );
+};
 
 export const RentalStatusChip = ({ rental }) => {
   const t = useTranslation();
@@ -65,6 +101,7 @@ const RentalList = ({ devices }) => {
   const [reloadKey, reload] = useReducer((k) => k + 1, 0);
   const [items, setItems] = useState([]);
   const [drivers, setDrivers] = useState({});
+  const [payments, setPayments] = useState({});
   const [status, setStatus] = useState('');
   const [hasMore, setHasMore] = useState(true);
 
@@ -84,6 +121,17 @@ const RentalList = ({ devices }) => {
       const data = await response.json();
       setItems((previous) => (offset ? [...previous, ...data] : data));
       setHasMore(data.length >= pageSize);
+      if (data.length > 0) {
+        const ids = new URLSearchParams(data.map((item) => ['id', item.id]));
+        const paymentsResponse = await fetchOrThrow(`api/rentals/payments?${ids.toString()}`, {
+          signal,
+        });
+        const loaded = await paymentsResponse.json();
+        setPayments((previous) => ({
+          ...(offset ? previous : {}),
+          ...Object.fromEntries(loaded.map((payment) => [payment.rentalId, payment])),
+        }));
+      }
     },
     [status],
   );
@@ -126,6 +174,7 @@ const RentalList = ({ devices }) => {
             <TableCell>{t('rentalStart')}</TableCell>
             <TableCell>{t('rentalEnd')}</TableCell>
             <TableCell>{t('rentalStatus')}</TableCell>
+            <TableCell>{t('rentalPayment')}</TableCell>
             <TableCell className={classes.columnAction} />
           </TableRow>
         </TableHead>
@@ -139,6 +188,9 @@ const RentalList = ({ devices }) => {
               <TableCell>
                 <RentalStatusChip rental={item} />
               </TableCell>
+              <TableCell>
+                <RentalPaymentChip rental={item} payment={payments[item.id]} />
+              </TableCell>
               <TableCell className={classes.columnAction} padding="none">
                 <CollectionActions
                   itemId={item.id}
@@ -150,7 +202,7 @@ const RentalList = ({ devices }) => {
             </TableRow>
           ))}
           {hasMore && (
-            <TableShimmer ref={items.length > 0 ? sentinelRef : null} columns={6} endAction />
+            <TableShimmer ref={items.length > 0 ? sentinelRef : null} columns={7} endAction />
           )}
         </TableBody>
       </Table>

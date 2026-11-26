@@ -35,6 +35,7 @@ import { useRestriction } from '../../common/util/permissions';
 import fetchOrThrow from '../../common/util/fetchOrThrow';
 import { useAsyncTask, useCatch } from '../../reactHelper';
 import useSettingsStyles from '../common/useSettingsStyles';
+import { RentalPaymentChip } from '../RentalsPage';
 
 export const entryTypeKeys = {
   rent: 'rentalEntryRent',
@@ -79,6 +80,22 @@ const statusKeys = {
   credit: 'rentalFinancialCredit',
 };
 
+const installmentColors = {
+  paid: 'success',
+  upcoming: 'default',
+  due: 'warning',
+  overdue: 'error',
+};
+const installmentKeys = {
+  paid: 'rentalInstallmentPaid',
+  upcoming: 'rentalInstallmentUpcoming',
+  due: 'rentalInstallmentDue',
+  overdue: 'rentalInstallmentOverdue',
+};
+
+// A monthly installment, posted or not: it carries its number and due time.
+const isInstallment = (entry) => Boolean(entry.attributes?.installment);
+
 const actionGroups = {
   charge: ['fee', 'discount'],
   payment: ['payment', 'refund'],
@@ -93,7 +110,7 @@ const depositToReceive = (rental, statement) =>
 const availableTypes = (group, statement) =>
   actionGroups[group].filter((type) => {
     if (type === 'depositApplied') {
-      return statement.depositHeld > 0 && statement.balance > 0;
+      return statement.depositHeld > 0 && statement.postedBalance > 0;
     }
     if (type === 'depositRefund') {
       return statement.depositHeld > 0;
@@ -109,13 +126,14 @@ const EntryDialog = ({ group, statement, rental, onClose, onSaved }) => {
     const balance = statement.balance;
     switch (type) {
       case 'payment':
-        return Math.max(balance, 0);
+        // Nothing owed now: suggest the next installment, paid in advance.
+        return balance > 0 ? balance : statement.payment?.nextDueAmount || 0;
       case 'refund':
         return Math.max(-balance, 0);
       case 'deposit':
         return depositToReceive(rental, statement);
       case 'depositApplied':
-        return Math.min(statement.depositHeld, Math.max(balance, 0));
+        return Math.min(statement.depositHeld, Math.max(statement.postedBalance, 0));
       case 'depositRefund':
         return statement.depositHeld;
       default:
@@ -299,9 +317,29 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
     statement.entries.filter((e) => e.type === 'reversal').map((e) => e.reversedEntryId),
   );
 
+  const installmentText = (installment) => {
+    const parts = [
+      `${installment.number}/${installment.total}`,
+      `${t('rentalDueOn')} ${formatTime(installment.dueTime, 'date')}`,
+    ];
+    if (installment.days) {
+      parts.push(`${installment.days} ${t('rentalProRataDays')}`);
+    }
+    return parts.join(' · ');
+  };
+
   const details = (entry) => {
     const parts = [];
-    if (entry.type === 'rent') {
+    if (isInstallment(entry)) {
+      parts.push(
+        installmentText({
+          number: entry.attributes.installment,
+          total: entry.attributes.installments,
+          dueTime: entry.attributes.dueTime,
+          days: entry.attributes.days,
+        }),
+      );
+    } else if (entry.type === 'rent') {
       parts.push(`${entry.attributes.days} × ${formatMoney(entry.attributes.unitPrice)}`);
     } else if (entry.type === 'extraDistance') {
       const distance = distanceFromMeters(entry.attributes.distance, distanceUnit);
@@ -349,7 +387,7 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
       <TableRow key={pending ? `pending-${entry.type}` : entry.id}>
         <TableCell sx={style}>
           <Typography variant="body2">
-            {t(entryTypeKeys[entry.type])}
+            {isInstallment(entry) ? t('rentalInstallment') : t(entryTypeKeys[entry.type])}
             {pending && ` (${t('rentalPreview')})`}
           </Typography>
           <Typography variant="caption" color="textSecondary">
@@ -394,6 +432,10 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
 
   const canPostCharges = rental.status === 'finished' && !statement.chargesPosted && !readonly;
 
+  // Installments not posted yet are listed in their own table, with what is paid of each.
+  const pendingRows = statement.pending.filter((entry) => !isInstallment(entry));
+  const installments = statement.installments || [];
+
   return (
     <Accordion defaultExpanded>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -404,14 +446,17 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
             color={statusColors[statement.status]}
             label={t(statusKeys[statement.status])}
           />
+          {installments.length > 0 && (
+            <RentalPaymentChip rental={rental} payment={statement.payment} />
+          )}
         </Box>
       </AccordionSummary>
       <AccordionDetails className={classes.details}>
         <Table size="small">
           <TableBody>
             {statement.entries.map((entry) => entryRow(entry, false))}
-            {statement.pending.map((entry) => entryRow(entry, true))}
-            {statement.entries.length === 0 && statement.pending.length === 0 && (
+            {pendingRows.map((entry) => entryRow(entry, true))}
+            {statement.entries.length === 0 && pendingRows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={3}>
                   <Typography variant="body2" color="textSecondary">
@@ -422,6 +467,38 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
             )}
           </TableBody>
         </Table>
+        {installments.length > 0 && (
+          <>
+            <Typography variant="subtitle2">{t('rentalInstallments')}</Typography>
+            <Table size="small">
+              <TableBody>
+                {installments.map((installment) => (
+                  <TableRow key={installment.number}>
+                    <TableCell>
+                      <Typography variant="body2">{installmentText(installment)}</Typography>
+                      {installment.paid > 0 && installment.paid < installment.amount && (
+                        <Typography variant="caption" color="textSecondary">
+                          {`${t('rentalInstallmentPaidPart')}: ${formatMoney(installment.paid)}`}
+                        </Typography>
+                      )}
+                    </TableCell>
+                    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                      {formatMoney(installment.amount)}
+                    </TableCell>
+                    <TableCell align="right" sx={{ width: 110 }}>
+                      <Chip
+                        size="small"
+                        variant="outlined"
+                        color={installmentColors[installment.status]}
+                        label={t(installmentKeys[installment.status])}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </>
+        )}
         <Table size="small">
           <TableBody>
             {totals.map(([label, value]) => (

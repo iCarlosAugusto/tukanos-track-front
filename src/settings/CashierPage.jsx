@@ -6,6 +6,7 @@ import {
   AccordionDetails,
   AccordionSummary,
   Box,
+  Button,
   Paper,
   Table,
   TableBody,
@@ -16,6 +17,7 @@ import {
   useTheme,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import DownloadIcon from '@mui/icons-material/Download';
 import {
   Bar,
   BarChart,
@@ -31,6 +33,7 @@ import SettingsMenu from './components/SettingsMenu';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import { formatTime } from '../common/util/formatter';
 import { formatMoney, fromCents } from '../common/util/money';
+import exportCsv, { csvMoney } from '../common/util/exportCsv';
 import { niceTicks, seriesColors } from '../common/util/chart';
 import { useAsyncTask } from '../reactHelper';
 import { entryTypeKeys, paymentMethodKeys } from './components/RentalStatementView';
@@ -288,9 +291,122 @@ const CashierPage = () => {
     return entry.description ? `${label} · ${entry.description}` : label;
   };
 
+  // Every section of the screen in one file, for the period of the report on screen.
+  const handleExport = () => {
+    const day = (time) => dayjs(time).format('DD/MM/YYYY');
+    const columns = (...keys) => keys.map((key) => t(key));
+    const methodName = (method) => (method ? t(paymentMethodKeys[method]) : '');
+    exportCsv(
+      `fluxo-de-caixa_${reports.from.format('YYYY-MM-DD')}_${reports.to.format('YYYY-MM-DD')}.csv`,
+      [
+        {
+          title: t('rentalCashier'),
+          rows: [
+            [t('rentalCashierPeriod'), `${day(reports.from)} – ${day(reports.to)}`],
+            [t('rentalCashierBilled'), csvMoney(report.billed)],
+            [t('rentalCashierReceived'), csvMoney(report.received)],
+            [t('rentalCashierDepositNet'), csvMoney(report.depositNet)],
+            [t('rentalCashierNet'), csvMoney(report.net)],
+            [t('rentalCashierToReceive'), csvMoney(toReceive)],
+          ],
+        },
+        {
+          title: t('rentalCashierDailyTable'),
+          columns: columns(
+            'rentalCashierDate',
+            'rentalCashierBilled',
+            'rentalCashierReceived',
+            'rentalCashierDepositNet',
+          ),
+          rows: series.map((point) => [
+            day(point.date),
+            csvMoney(point.billed),
+            csvMoney(point.received),
+            csvMoney(point.deposit),
+          ]),
+        },
+        {
+          title: t('rentalCashierByMethod'),
+          columns: columns(
+            'rentalPaymentMethod',
+            'rentalTotalPayments',
+            'rentalTotalRefunds',
+            'rentalDepositReceived',
+            'rentalDepositRefunded',
+            'rentalCashierNet',
+          ),
+          rows: [
+            ...report.methods.map((method) => [
+              methodName(method.method),
+              csvMoney(method.payments),
+              csvMoney(method.refunds),
+              csvMoney(method.deposits),
+              csvMoney(method.depositRefunds),
+              csvMoney(method.net),
+            ]),
+            [
+              t('rentalCashierTotal'),
+              csvMoney(total('payments')),
+              csvMoney(total('refunds')),
+              csvMoney(total('deposits')),
+              csvMoney(total('depositRefunds')),
+              csvMoney(report.net),
+            ],
+          ],
+        },
+        {
+          title: t('rentalCashierEntries'),
+          columns: columns(
+            'rentalCashierDate',
+            'rentalCashierTime',
+            'rentalRental',
+            'rentalCashierEntry',
+            'rentalPaymentMethod',
+            'rentalAmount',
+          ),
+          rows: report.entries.map((entry) => [
+            day(entry.entryTime),
+            dayjs(entry.entryTime).format('HH:mm'),
+            entry.rentalId,
+            entryLabel(entry),
+            methodName(entry.paymentMethod),
+            csvMoney(entry.amount),
+          ]),
+        },
+        {
+          title: t('rentalCashierOpen'),
+          columns: columns(
+            'rentalRental',
+            'rentalVehicle',
+            'rentalRenter',
+            'rentalBalance',
+            'rentalDepositHeld',
+          ),
+          rows: report.openItems.map((item) => [
+            item.rentalId,
+            devices[item.deviceId]?.name || item.deviceId,
+            drivers[item.driverId]?.name || item.driverId,
+            csvMoney(item.balance),
+            csvMoney(item.depositHeld),
+          ]),
+        },
+      ],
+    );
+  };
+
   return (
     <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'rentalCashier']}>
-      <PeriodSelector period={period} />
+      <PeriodSelector period={period}>
+        <Button
+          size="small"
+          variant="outlined"
+          startIcon={<DownloadIcon />}
+          onClick={handleExport}
+          disabled={!report || loading}
+        >
+          {t('rentalCashierExportCsv')}
+        </Button>
+      </PeriodSelector>
 
       {report && (
         <Box sx={{ opacity: loading ? 0.5 : 1, transition: 'opacity 150ms' }}>

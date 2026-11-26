@@ -127,7 +127,8 @@ export const usePeriod = () => {
 // Date fields share the row on phones.
 const fieldSx = { flex: { xs: '1 1 0', sm: 'none' }, minWidth: 0 };
 
-const PeriodSelector = ({ period }) => {
+// Children, such as an export button, go at the end of the row.
+const PeriodSelector = ({ period, children }) => {
   const t = useTranslation();
   const { type, anchor, rangeFrom, rangeTo, validRange, from } = period;
 
@@ -229,6 +230,7 @@ const PeriodSelector = ({ period }) => {
           </span>
         </Tooltip>
       </Box>
+      {children && <Box sx={{ ml: 'auto' }}>{children}</Box>}
     </Box>
   );
 };

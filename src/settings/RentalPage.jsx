@@ -45,6 +45,11 @@ const allowanceTypes = {
   total: 'rentalAllowanceTotal',
 };
 
+const billingPeriods = {
+  daily: 'rentalBillingDaily',
+  monthly: 'rentalBillingMonthly',
+};
+
 const toInput = (value) => (value ? dayjs(value).locale('en').format('YYYY-MM-DDTHH:mm') : '');
 const fromInput = (value) => (value ? dayjs(value).toISOString() : null);
 
@@ -124,7 +129,9 @@ const RentalPage = () => {
       allowanceType: 'unlimited',
       distanceAllowance: 0,
       extraDistancePrice: 0,
+      billingPeriod: 'daily',
       dailyPrice: 0,
+      monthlyPrice: 0,
       depositAmount: 0,
     };
   }, []);
@@ -264,13 +271,42 @@ const RentalPage = () => {
               <Typography variant="subtitle1">{t('rentalValues')}</Typography>
             </AccordionSummary>
             <AccordionDetails className={classes.details}>
-              <TextField
-                type="number"
-                value={fromCents(item.dailyPrice)}
-                onChange={(event) => setItem({ ...item, dailyPrice: toCents(event.target.value) })}
-                label={t('rentalDailyPrice')}
-                slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
-              />
+              <FormControl>
+                <InputLabel>{t('rentalBillingPeriod')}</InputLabel>
+                <Select
+                  label={t('rentalBillingPeriod')}
+                  value={item.billingPeriod || 'daily'}
+                  onChange={(event) => setItem({ ...item, billingPeriod: event.target.value })}
+                >
+                  {Object.entries(billingPeriods).map(([value, key]) => (
+                    <MenuItem key={value} value={value}>
+                      {t(key)}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              {item.billingPeriod === 'monthly' ? (
+                <TextField
+                  type="number"
+                  value={fromCents(item.monthlyPrice)}
+                  onChange={(event) =>
+                    setItem({ ...item, monthlyPrice: toCents(event.target.value) })
+                  }
+                  label={t('rentalMonthlyPrice')}
+                  helperText={t('rentalMonthlyPriceHelp')}
+                  slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
+                />
+              ) : (
+                <TextField
+                  type="number"
+                  value={fromCents(item.dailyPrice)}
+                  onChange={(event) =>
+                    setItem({ ...item, dailyPrice: toCents(event.target.value) })
+                  }
+                  label={t('rentalDailyPrice')}
+                  slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
+                />
+              )}
               <TextField
                 type="number"
                 value={fromCents(item.depositAmount)}
