@@ -285,5 +285,21 @@
   "paymentErrorProvider": "Escolha o provedor.",
   "paymentErrorSaveFirst": "Salve a conta antes de enviar o certificado.",
   "paymentErrorFileEmpty": "O arquivo está vazio.",
-  "paymentErrorFileLarge": "O arquivo é grande demais para um certificado."
+  "paymentErrorFileLarge": "O arquivo é grande demais para um certificado.",
+  "userNexIris": "WhatsApp (NexIris)",
+  "userNexIrisEnabled": "Integração com WhatsApp via NexIris",
+  "userNexIrisUrl": "URL do webhook da automação",
+  "userNexIrisToken": "Token NexIris",
+  "userNexIrisTokenKeep": "Token salvo. Deixe em branco para manter.",
+  "notificatorNexiris": "WhatsApp (NexIris)",
+  "rentalWhatsappTitle": "Avisos aos locatários (WhatsApp)",
+  "rentalWhatsappHelp": "Mensagens enviadas pelo WhatsApp da locadora ao telefone do locatário, durante a locação.",
+  "rentalWhatsappEnding": "Aviso de fim da locação",
+  "rentalWhatsappEndingHours": "Antecedência do aviso (horas)",
+  "rentalWhatsappOverdue": "Aviso de devolução atrasada",
+  "rentalWhatsappMaintenance": "Aviso de manutenção do veículo",
+  "rentalWhatsappGeofence": "Aviso de saída da cerca virtual",
+  "rentalWhatsappAllowance": "Aviso de franquia de km perto de acabar",
+  "rentalWhatsappAllowancePercent": "Avisar ao atingir (% da franquia)",
+  "rentalWhatsappAllowanceHelp": "Na franquia por dia, vale o total do contrato (km por dia × dias)."
 }

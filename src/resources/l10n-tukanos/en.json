@@ -285,5 +285,21 @@
   "paymentErrorProvider": "Choose the provider.",
   "paymentErrorSaveFirst": "Save the account before sending the certificate.",
   "paymentErrorFileEmpty": "The file is empty.",
-  "paymentErrorFileLarge": "The file is too large for a certificate."
+  "paymentErrorFileLarge": "The file is too large for a certificate.",
+  "userNexIris": "WhatsApp (NexIris)",
+  "userNexIrisEnabled": "WhatsApp integration through NexIris",
+  "userNexIrisUrl": "Automation webhook URL",
+  "userNexIrisToken": "NexIris token",
+  "userNexIrisTokenKeep": "Token saved. Leave empty to keep it.",
+  "notificatorNexiris": "WhatsApp (NexIris)",
+  "rentalWhatsappTitle": "Renter alerts (WhatsApp)",
+  "rentalWhatsappHelp": "Messages sent through the company's WhatsApp to the renter's phone during the rental.",
+  "rentalWhatsappEnding": "Rental ending alert",
+  "rentalWhatsappEndingHours": "Alert notice (hours)",
+  "rentalWhatsappOverdue": "Overdue return alert",
+  "rentalWhatsappMaintenance": "Vehicle maintenance alert",
+  "rentalWhatsappGeofence": "Geofence exit alert",
+  "rentalWhatsappAllowance": "Distance allowance almost used up alert",
+  "rentalWhatsappAllowancePercent": "Alert at (% of the allowance)",
+  "rentalWhatsappAllowanceHelp": "For a daily allowance, the contract total counts (km per day × days)."
 }

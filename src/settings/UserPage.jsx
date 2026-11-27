@@ -123,12 +123,17 @@ const UserPage = () => {
     }
   };
 
+  // WhatsApp through NexIris: on while there is a URL (null: off). The API never returns the
+  // token, so an empty token field keeps the stored one.
+  const nexIrisOn = item?.nexIrisUrl != null;
+
   const validate = () =>
     item &&
     item.name &&
     item.email &&
     (item.id || item.password || openIdForced) &&
-    (admin || !totpForce || item.totpKey);
+    (admin || !totpForce || item.totpKey) &&
+    (!nexIrisOn || (item.nexIrisUrl.trim() && (item.nexIrisToken || item.nexIris)));
 
   return (
     <EditItemView
@@ -465,6 +470,48 @@ const UserPage = () => {
               </FormGroup>
             </AccordionDetails>
           </Accordion>
+          {admin && !item.driverId && (
+            <Accordion>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography variant="subtitle1">{t('userNexIris')}</Typography>
+              </AccordionSummary>
+              <AccordionDetails className={classes.details}>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={nexIrisOn}
+                      onChange={(e) =>
+                        setItem({
+                          ...item,
+                          nexIrisUrl: e.target.checked ? '' : null,
+                          nexIrisToken: null,
+                        })
+                      }
+                    />
+                  }
+                  label={t('userNexIrisEnabled')}
+                />
+                {nexIrisOn && (
+                  <>
+                    <TextField
+                      value={item.nexIrisUrl}
+                      onChange={(e) => setItem({ ...item, nexIrisUrl: e.target.value })}
+                      label={t('userNexIrisUrl')}
+                      placeholder="https://app.nexiris.com.br/api/automations/.../webhook"
+                      error={!item.nexIrisUrl.trim()}
+                    />
+                    <PasswordField
+                      value={item.nexIrisToken || ''}
+                      onChange={(e) => setItem({ ...item, nexIrisToken: e.target.value })}
+                      label={t('userNexIrisToken')}
+                      error={!item.nexIrisToken && !item.nexIris}
+                      helperText={item.nexIris ? t('userNexIrisTokenKeep') : null}
+                    />
+                  </>
+                )}
+              </AccordionDetails>
+            </Accordion>
+          )}
           <EditAttributesAccordion
             attribute={attribute}
             attributes={item.attributes}
