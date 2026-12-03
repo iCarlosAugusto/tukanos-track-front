@@ -90,9 +90,11 @@ const dailyUse = (report, from, to) => {
 };
 
 // Pickups of scheduled contracts and returns of active ones, late ones first, up to a week ahead.
+// An active contract without an end time has no return to schedule.
 const agenda = (open, now) => {
   const limit = now.add(AGENDA_DAYS, 'day');
   return open
+    .filter((rental) => rental.status === 'scheduled' || rental.endTime)
     .map((rental) => {
       const pickup = rental.status === 'scheduled';
       const time = dayjs(pickup ? rental.startTime : rental.endTime);
@@ -298,10 +300,10 @@ const RentalDashboardView = ({ devices }) => {
 
   const active = report.open.filter((rental) => rental.status === 'active');
   const scheduled = report.open.filter((rental) => rental.status === 'scheduled');
-  const overdue = active.filter((rental) => dayjs(rental.endTime).isBefore(now));
+  const overdue = active.filter((rental) => rental.endTime && dayjs(rental.endTime).isBefore(now));
   const isToday = (time) => dayjs(time).isSame(now, 'day');
   const pickupsToday = scheduled.filter((rental) => isToday(rental.startTime)).length;
-  const returnsToday = active.filter((rental) => isToday(rental.endTime)).length;
+  const returnsToday = active.filter((rental) => rental.endTime && isToday(rental.endTime)).length;
   const rentedVehicles = new Set(
     active.map((rental) => rental.deviceId).filter((id) => fleetIds.has(id)),
   );

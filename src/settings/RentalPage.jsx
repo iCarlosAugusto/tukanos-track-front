@@ -8,11 +8,14 @@ import {
   Alert,
   Box,
   Button,
+  Checkbox,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   FormControl,
+  FormControlLabel,
+  FormHelperText,
   InputLabel,
   MenuItem,
   Select,
@@ -45,15 +48,50 @@ const allowanceTypes = {
   total: 'rentalAllowanceTotal',
 };
 
+// How the rent is charged. A weekly or monthly rent is paid in installments, one per period.
 const billingPeriods = {
-  daily: 'rentalBillingDaily',
-  monthly: 'rentalBillingMonthly',
+  daily: {
+    label: 'rentalBillingDaily',
+    unit: 'day',
+    priceField: 'dailyPrice',
+    priceLabel: 'rentalDailyPrice',
+  },
+  weekly: {
+    label: 'rentalBillingWeekly',
+    unit: 'week',
+    priceField: 'weeklyPrice',
+    priceLabel: 'rentalWeeklyPrice',
+    priceHelp: 'rentalWeeklyPriceHelp',
+    openEndedHelp: 'rentalOpenEndedHelpWeekly',
+    periodic: true,
+  },
+  monthly: {
+    label: 'rentalBillingMonthly',
+    unit: 'month',
+    priceField: 'monthlyPrice',
+    priceLabel: 'rentalMonthlyPrice',
+    priceHelp: 'rentalMonthlyPriceHelp',
+    openEndedHelp: 'rentalOpenEndedHelp',
+    periodic: true,
+  },
 };
+
+const billingOf = (item) => billingPeriods[item.billingPeriod] || billingPeriods.daily;
 
 const toInput = (value) => (value ? dayjs(value).locale('en').format('YYYY-MM-DDTHH:mm') : '');
 const fromInput = (value) => (value ? dayjs(value).toISOString() : null);
 
 const isOpen = (item) => !item.id || item.status === 'scheduled' || item.status === 'active';
+
+// Only a weekly or monthly contract may have no end time: it renews period by period until the
+// return.
+const isOpenEnded = (item) => Boolean(billingOf(item).periodic) && !item.endTime;
+
+// End time put back when a contract stops being open-ended: one period after the start.
+const defaultEnd = (item) =>
+  dayjs(item.startTime || undefined)
+    .add(1, billingOf(item).unit)
+    .toISOString();
 
 const RentalSummaryTable = ({ rental, reloadKey }) => {
   const t = useTranslation();
@@ -131,6 +169,7 @@ const RentalPage = () => {
       extraDistancePrice: 0,
       billingPeriod: 'daily',
       dailyPrice: 0,
+      weeklyPrice: 0,
       monthlyPrice: 0,
       depositAmount: 0,
     };
@@ -142,8 +181,15 @@ const RentalPage = () => {
     item.deviceId &&
     item.driverId &&
     item.startTime &&
-    item.endTime &&
-    dayjs(item.endTime).isAfter(dayjs(item.startTime));
+    (isOpenEnded(item) || (item.endTime && dayjs(item.endTime).isAfter(dayjs(item.startTime))));
+
+  const setBillingPeriod = (billingPeriod) => {
+    const next = { ...item, billingPeriod };
+    if (!billingOf(next).periodic && !next.endTime) {
+      next.endTime = defaultEnd(next);
+    }
+    setItem(next);
+  };
 
   const runAction = useCatch(async () => {
     const action = pendingAction;
@@ -250,6 +296,20 @@ const RentalPage = () => {
                 endpoint="api/drivers"
                 label={t('rentalRenter')}
               />
+              <FormControl>
+                <InputLabel>{t('rentalBillingPeriod')}</InputLabel>
+                <Select
+                  label={t('rentalBillingPeriod')}
+                  value={item.billingPeriod || 'daily'}
+                  onChange={(event) => setBillingPeriod(event.target.value)}
+                >
+                  {Object.entries(billingPeriods).map(([value, period]) => (
+                    <MenuItem key={value} value={value}>
+                      {t(period.label)}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
               <TextField
                 type="datetime-local"
                 value={toInput(item.startTime)}
@@ -257,13 +317,34 @@ const RentalPage = () => {
                 label={t('rentalStart')}
                 slotProps={{ inputLabel: { shrink: true } }}
               />
-              <TextField
-                type="datetime-local"
-                value={toInput(item.endTime)}
-                onChange={(event) => setItem({ ...item, endTime: fromInput(event.target.value) })}
-                label={t('rentalEnd')}
-                slotProps={{ inputLabel: { shrink: true } }}
-              />
+              {!isOpenEnded(item) && (
+                <TextField
+                  type="datetime-local"
+                  value={toInput(item.endTime)}
+                  onChange={(event) => setItem({ ...item, endTime: fromInput(event.target.value) })}
+                  label={t('rentalEnd')}
+                  slotProps={{ inputLabel: { shrink: true } }}
+                />
+              )}
+              {billingOf(item).periodic && (
+                <FormControl>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={isOpenEnded(item)}
+                        onChange={(event) =>
+                          setItem({
+                            ...item,
+                            endTime: event.target.checked ? null : defaultEnd(item),
+                          })
+                        }
+                      />
+                    }
+                    label={t('rentalOpenEnded')}
+                  />
+                  <FormHelperText>{t(billingOf(item).openEndedHelp)}</FormHelperText>
+                </FormControl>
+              )}
             </AccordionDetails>
           </Accordion>
           <Accordion defaultExpanded={!item.id}>
@@ -271,42 +352,16 @@ const RentalPage = () => {
               <Typography variant="subtitle1">{t('rentalValues')}</Typography>
             </AccordionSummary>
             <AccordionDetails className={classes.details}>
-              <FormControl>
-                <InputLabel>{t('rentalBillingPeriod')}</InputLabel>
-                <Select
-                  label={t('rentalBillingPeriod')}
-                  value={item.billingPeriod || 'daily'}
-                  onChange={(event) => setItem({ ...item, billingPeriod: event.target.value })}
-                >
-                  {Object.entries(billingPeriods).map(([value, key]) => (
-                    <MenuItem key={value} value={value}>
-                      {t(key)}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              {item.billingPeriod === 'monthly' ? (
-                <TextField
-                  type="number"
-                  value={fromCents(item.monthlyPrice)}
-                  onChange={(event) =>
-                    setItem({ ...item, monthlyPrice: toCents(event.target.value) })
-                  }
-                  label={t('rentalMonthlyPrice')}
-                  helperText={t('rentalMonthlyPriceHelp')}
-                  slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
-                />
-              ) : (
-                <TextField
-                  type="number"
-                  value={fromCents(item.dailyPrice)}
-                  onChange={(event) =>
-                    setItem({ ...item, dailyPrice: toCents(event.target.value) })
-                  }
-                  label={t('rentalDailyPrice')}
-                  slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
-                />
-              )}
+              <TextField
+                type="number"
+                value={fromCents(item[billingOf(item).priceField])}
+                onChange={(event) =>
+                  setItem({ ...item, [billingOf(item).priceField]: toCents(event.target.value) })
+                }
+                label={t(billingOf(item).priceLabel)}
+                helperText={billingOf(item).priceHelp && t(billingOf(item).priceHelp)}
+                slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
+              />
               <TextField
                 type="number"
                 value={fromCents(item.depositAmount)}

@@ -277,6 +277,9 @@ const ReversalDialog = ({ entry, rental, onClose, onSaved }) => {
 };
 
 const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
+  const weekly = rental.billingPeriod === 'weekly';
+  const installmentKey = weekly ? 'rentalInstallmentWeekly' : 'rentalInstallment';
+  const installmentsKey = weekly ? 'rentalInstallmentsWeekly' : 'rentalInstallments';
   const { classes } = useSettingsStyles();
   const t = useTranslation();
   const readonly = useRestriction('readonly');
@@ -319,7 +322,8 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
 
   const installmentText = (installment) => {
     const parts = [
-      `${installment.number}/${installment.total}`,
+      // An open-ended contract has no known total until the return.
+      installment.total ? `${installment.number}/${installment.total}` : `${installment.number}`,
       `${t('rentalDueOn')} ${formatTime(installment.dueTime, 'date')}`,
     ];
     if (installment.days) {
@@ -387,7 +391,7 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
       <TableRow key={pending ? `pending-${entry.type}` : entry.id}>
         <TableCell sx={style}>
           <Typography variant="body2">
-            {isInstallment(entry) ? t('rentalInstallment') : t(entryTypeKeys[entry.type])}
+            {isInstallment(entry) ? t(installmentKey) : t(entryTypeKeys[entry.type])}
             {pending && ` (${t('rentalPreview')})`}
           </Typography>
           <Typography variant="caption" color="textSecondary">
@@ -469,7 +473,7 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
         </Table>
         {installments.length > 0 && (
           <>
-            <Typography variant="subtitle2">{t('rentalInstallments')}</Typography>
+            <Typography variant="subtitle2">{t(installmentsKey)}</Typography>
             <Table size="small">
               <TableBody>
                 {installments.map((installment) => (

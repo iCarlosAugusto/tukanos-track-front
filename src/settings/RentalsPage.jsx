@@ -44,7 +44,7 @@ export const statusKey = (status) =>
   `rentalStatus${status.charAt(0).toUpperCase()}${status.slice(1)}`;
 
 export const isOverdue = (rental) =>
-  rental.status === 'active' && dayjs(rental.endTime).isBefore(dayjs());
+  rental.status === 'active' && Boolean(rental.endTime) && dayjs(rental.endTime).isBefore(dayjs());
 
 const paymentColors = { overdue: 'error', due: 'warning', current: 'info', paid: 'success' };
 const paymentKeys = {
@@ -184,7 +184,9 @@ const RentalList = ({ devices }) => {
               <TableCell>{devices[item.deviceId]?.name || item.deviceId}</TableCell>
               <TableCell>{drivers[item.driverId]?.name || item.driverId}</TableCell>
               <TableCell>{formatTime(item.startTime, 'minutes')}</TableCell>
-              <TableCell>{formatTime(item.endTime, 'minutes')}</TableCell>
+              <TableCell>
+                {item.endTime ? formatTime(item.endTime, 'minutes') : t('rentalEndOpen')}
+              </TableCell>
               <TableCell>
                 <RentalStatusChip rental={item} />
               </TableCell>

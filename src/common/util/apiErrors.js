@@ -7,6 +7,8 @@ const messageKeys = {
   'Vehicle is required': 'rentalErrorVehicleRequired',
   'Renter is required': 'rentalErrorRenterRequired',
   'Start and end time are required': 'rentalErrorTimesRequired',
+  'Start time is required': 'rentalErrorStartRequired',
+  'End time is required': 'rentalErrorEndRequired',
   'End time must be after start time': 'rentalErrorEndBeforeStart',
   'Allowance and price can not be negative': 'rentalErrorNegative',
   'Vehicle already has a rental in this period': 'rentalErrorOverlap',
