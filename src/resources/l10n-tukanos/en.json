@@ -312,5 +312,11 @@
   "rentalWhatsappGeofence": "Geofence exit alert",
   "rentalWhatsappAllowance": "Distance allowance almost used up alert",
   "rentalWhatsappAllowancePercent": "Alert at (% of the allowance)",
-  "rentalWhatsappAllowanceHelp": "For a daily allowance, the contract total counts (km per day × days)."
+  "rentalWhatsappAllowanceHelp": "For a daily allowance, the contract total counts (km per day × days).",
+  "accountDeletionInfo": "Your account, your access and your settings are deleted at once. This cannot be undone.",
+  "accountDeletionRequestInfo": "Your company account is tied to rentals, payments and staff users, so we finish the deletion for you within 15 days and confirm it by email.",
+  "accountDeletionRetention": "Contracts, payments and records the law requires us to keep stay stored for the legal period, then are deleted.",
+  "accountDeletionConfirmEmail": "Type your email to confirm",
+  "accountDeletionRequest": "Request account deletion",
+  "accountDeletionRequested": "Request received. We will finish the deletion within 15 days and confirm it by email."
 }

@@ -530,13 +530,19 @@ const PreferencesPage = () => {
                   label={t('settingsConnection')}
                   disabled
                 />
-                <Button variant="outlined" color="primary" onClick={() => navigate('/emulator')}>
-                  {t('sharedEmulator')}
-                </Button>
                 {admin && (
-                  <Button variant="outlined" color="error" onClick={handleReboot}>
-                    {t('serverReboot')}
-                  </Button>
+                  <>
+                    <Button
+                      variant="outlined"
+                      color="primary"
+                      onClick={() => navigate('/emulator')}
+                    >
+                      {t('sharedEmulator')}
+                    </Button>
+                    <Button variant="outlined" color="error" onClick={handleReboot}>
+                      {t('serverReboot')}
+                    </Button>
+                  </>
                 )}
               </AccordionDetails>
             </Accordion>

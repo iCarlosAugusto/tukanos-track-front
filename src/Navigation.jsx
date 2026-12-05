@@ -56,7 +56,6 @@ const PreferencesPage = lazy(() => import('./settings/PreferencesPage'));
 const AccumulatorsPage = lazy(() => import('./settings/AccumulatorsPage'));
 const CommandDevicePage = lazy(() => import('./settings/CommandDevicePage'));
 const CommandGroupPage = lazy(() => import('./settings/CommandGroupPage'));
-const ChangeServerPage = lazy(() => import('./login/ChangeServerPage'));
 const DevicesPage = lazy(() => import('./settings/DevicesPage'));
 const ScheduledPage = lazy(() => import('./reports/ScheduledPage'));
 const DeviceConnectionsPage = lazy(() => import('./settings/DeviceConnectionsPage'));
@@ -65,6 +64,7 @@ const UserConnectionsPage = lazy(() => import('./settings/UserConnectionsPage'))
 const LogsPage = lazy(() => import('./reports/LogsPage'));
 const SharePage = lazy(() => import('./settings/SharePage'));
 const AnnouncementPage = lazy(() => import('./settings/AnnouncementPage'));
+const AccountDeletionPage = lazy(() => import('./settings/AccountDeletionPage'));
 const EmulatorPage = lazy(() => import('./other/EmulatorPage'));
 const StreamPage = lazy(() => import('./other/StreamPage'));
 const AuditPage = lazy(() => import('./reports/AuditPage'));
@@ -131,7 +131,6 @@ const Navigation = () => {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/change-server" element={<ChangeServerPage />} />
         <Route path="/" element={<App />}>
           <Route index element={<MainPage />} />
 
@@ -147,6 +146,7 @@ const Navigation = () => {
             <Route path=":type/:id/share" element={<SharePage />} />
             <Route path="accumulators/:deviceId" element={<AccumulatorsPage />} />
             <Route path="announcement" element={<AnnouncementPage />} />
+            <Route path="account-deletion" element={<AccountDeletionPage />} />
             <Route path="protocols" element={<ProtocolsPage />} />
             <Route path="calendars" element={<CalendarsPage />} />
             <Route path="calendar/:id" element={<CalendarPage />} />

@@ -312,5 +312,11 @@
   "rentalWhatsappGeofence": "Aviso de saída da cerca virtual",
   "rentalWhatsappAllowance": "Aviso de franquia de km perto de acabar",
   "rentalWhatsappAllowancePercent": "Avisar ao atingir (% da franquia)",
-  "rentalWhatsappAllowanceHelp": "Na franquia por dia, vale o total do contrato (km por dia × dias)."
+  "rentalWhatsappAllowanceHelp": "Na franquia por dia, vale o total do contrato (km por dia × dias).",
+  "accountDeletionInfo": "Sua conta, seu acesso e suas configurações são excluídos na hora. Não dá para desfazer.",
+  "accountDeletionRequestInfo": "A conta da empresa está ligada a locações, pagamentos e usuários da equipe, então nós concluímos a exclusão em até 15 dias e confirmamos por email.",
+  "accountDeletionRetention": "Contratos, pagamentos e registros que a lei obriga a guardar ficam armazenados pelo prazo legal e depois são apagados.",
+  "accountDeletionConfirmEmail": "Digite seu email para confirmar",
+  "accountDeletionRequest": "Pedir exclusão da conta",
+  "accountDeletionRequested": "Pedido recebido. Vamos concluir a exclusão em até 15 dias e confirmar por email."
 }

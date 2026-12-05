@@ -55,7 +55,6 @@ const UserPage = () => {
   const fixedEmail = useRestriction('fixedEmail');
 
   const currentUser = useSelector((state) => state.session.user);
-  const registrationEnabled = useSelector((state) => state.session.server.registration);
   const openIdForced = useSelector((state) => state.session.server.openIdForce);
   const totpEnable = useSelector((state) => state.session.server.attributes.totpEnable);
   const totpForce = useSelector((state) => state.session.server.attributes.totpForce);
@@ -67,21 +66,8 @@ const UserPage = () => {
   const { id } = useParams();
   const [item, setItem] = useState(id === currentUser.id.toString() ? currentUser : null);
 
-  const [deleteEmail, setDeleteEmail] = useState();
-  const [deleteFailed, setDeleteFailed] = useState(false);
   const [revokeDialogOpen, setRevokeDialogOpen] = useState(false);
   const [revokeToken, setRevokeToken] = useState('');
-
-  const handleDelete = useCatch(async () => {
-    if (deleteEmail === currentUser.email) {
-      setDeleteFailed(false);
-      await fetchOrThrow(`api/users/${currentUser.id}`, { method: 'DELETE' });
-      navigate('/login');
-      dispatch(sessionActions.updateUser(null));
-    } else {
-      setDeleteFailed(true);
-    }
-  });
 
   const handleGenerateTotp = useCatch(async () => {
     const response = await fetchOrThrow('api/users/totp', { method: 'POST' });
@@ -519,30 +505,15 @@ const UserPage = () => {
             definitions={{ ...commonUserAttributes, ...userAttributes }}
             focusAttribute={attribute}
           />
-          {registrationEnabled && item.id === currentUser.id && !manager && (
-            <Accordion>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="subtitle1" color="error">
-                  {t('userDeleteAccount')}
-                </Typography>
-              </AccordionSummary>
-              <AccordionDetails className={classes.details}>
-                <TextField
-                  value={deleteEmail}
-                  onChange={(e) => setDeleteEmail(e.target.value)}
-                  label={t('userEmail')}
-                  error={deleteFailed}
-                />
-                <Button
-                  variant="outlined"
-                  color="error"
-                  onClick={handleDelete}
-                  startIcon={<DeleteForeverIcon />}
-                >
-                  {t('userDeleteAccount')}
-                </Button>
-              </AccordionDetails>
-            </Accordion>
+          {item.id === currentUser.id && !currentUser.administrator && (
+            <Button
+              variant="outlined"
+              color="error"
+              onClick={() => navigate('/settings/account-deletion')}
+              startIcon={<DeleteForeverIcon />}
+            >
+              {t('userDeleteAccount')}
+            </Button>
           )}
         </>
       )}

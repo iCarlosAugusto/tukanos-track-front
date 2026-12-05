@@ -18,12 +18,16 @@ import CalculateIcon from '@mui/icons-material/Calculate';
 import CarRentalIcon from '@mui/icons-material/CarRental';
 import PointOfSaleIcon from '@mui/icons-material/PointOfSale';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import GavelIcon from '@mui/icons-material/Gavel';
+import PolicyIcon from '@mui/icons-material/Policy';
+import PersonRemoveIcon from '@mui/icons-material/PersonRemove';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 import { useAdministrator, useManager, useRestriction } from '../../common/util/permissions';
 import useFeatures from '../../common/util/useFeatures';
 import MenuItem from '../../common/components/MenuItem';
+import { nativeEnvironment } from '../../common/components/NativeInterface';
 
 const SettingsMenu = () => {
   const t = useTranslation();
@@ -35,6 +39,8 @@ const SettingsMenu = () => {
   const userId = useSelector((state) => state.session.user.id);
   const supportLink = useSelector((state) => state.session.server.attributes.support);
   const billingLink = useSelector((state) => state.session.user.attributes.billingLink);
+  const termsUrl = useSelector((state) => state.session.server.attributes.termsUrl);
+  const privacyUrl = useSelector((state) => state.session.server.attributes.privacyUrl);
 
   const features = useFeatures();
 
@@ -147,11 +153,26 @@ const SettingsMenu = () => {
             )}
           </>
         )}
-        {billingLink && (
+        {/* The store apps cannot point to a payment page outside the store (App Store 3.1.1). */}
+        {billingLink && !nativeEnvironment && (
           <MenuItem title={t('userBilling')} link={billingLink} icon={<PaymentIcon />} />
         )}
         {supportLink && (
-          <MenuItem title={t('settingsSupport')} link={supportLink} icon={<HelpIcon />} />
+          <MenuItem title={t('settingsSupport')} link={supportLink} icon={<HelpIcon />} external />
+        )}
+        {termsUrl && (
+          <MenuItem title={t('userTerms')} link={termsUrl} icon={<GavelIcon />} external />
+        )}
+        {privacyUrl && (
+          <MenuItem title={t('userPrivacy')} link={privacyUrl} icon={<PolicyIcon />} external />
+        )}
+        {!admin && (
+          <MenuItem
+            title={t('userDeleteAccount')}
+            link="/settings/account-deletion"
+            icon={<PersonRemoveIcon />}
+            selected={location.pathname === '/settings/account-deletion'}
+          />
         )}
       </List>
       <Divider />
