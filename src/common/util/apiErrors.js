@@ -48,6 +48,13 @@ const messageKeys = {
   'The file is empty': 'paymentErrorFileEmpty',
   'The file is too large': 'paymentErrorFileLarge',
   'Only the rental company user can change the payment account': 'paymentCompanyOnly',
+  'Name is required': 'signupNameRequired',
+  'CPF is required': 'signupCpfRequired',
+  'Invalid CPF': 'signupCpfInvalid',
+  'CPF already registered': 'signupCpfUsed',
+  'Registration disabled': 'signupDisabled',
+  'Email not verified': 'emailVerificationRequired',
+  'Token has expired': 'emailVerificationExpired',
 };
 
 const translateApiError = (message, t) => {

@@ -32,6 +32,10 @@ import LogoImage from './LogoImage';
 import { useCatch } from '../reactHelper';
 import ServerQrCodeDialog from '../common/components/ServerQrCodeDialog';
 import PasswordField from '../common/components/PasswordField';
+import ResendVerificationButton from './ResendVerificationButton';
+
+// Tukanos: a B2C sign-up signs in after confirming the email (EmailVerification on the server).
+const EMAIL_NOT_VERIFIED = 'Email not verified';
 
 const useStyles = makeStyles()((theme) => ({
   options: {
@@ -80,6 +84,7 @@ const LoginPage = () => {
   }));
 
   const [failed, setFailed] = useState(false);
+  const [unverified, setUnverified] = useState(false);
 
   const [email, setEmail] = usePersistedState('loginEmail', '');
   const [password, setPassword] = useState('');
@@ -109,6 +114,7 @@ const LoginPage = () => {
     setSubmitting(true);
     try {
       setFailed(false);
+      setUnverified(false);
       const query = `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
       const response = await fetch('api/session', {
         method: 'POST',
@@ -126,7 +132,12 @@ const LoginPage = () => {
       } else if (response.status === 401) {
         setFailed(true);
       } else {
-        throw Error(await response.text());
+        const message = await response.text();
+        if (message.includes(EMAIL_NOT_VERIFIED)) {
+          setUnverified(true);
+        } else {
+          throw Error(message);
+        }
       }
     } finally {
       setSubmitting(false);
@@ -207,6 +218,21 @@ const LoginPage = () => {
         {!!announcement && !announcementShown && (
           <Alert severity="info" onClose={() => setAnnouncementShown(true)}>
             {announcement}
+          </Alert>
+        )}
+        {unverified && (
+          <Alert
+            severity="warning"
+            action={
+              <ResendVerificationButton
+                email={email}
+                color="inherit"
+                size="small"
+                sx={{ whiteSpace: 'nowrap' }}
+              />
+            }
+          >
+            {t('emailVerificationRequired')}
           </Alert>
         )}
         {!openIdForced && (

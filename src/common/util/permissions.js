@@ -13,6 +13,14 @@ export const useManager = () =>
     return admin || manager;
   });
 
+// Tukanos: the rental features (rentals, cashier, online payments) are for rental accounts. A B2C
+// account (accountType "b2c") does not see them; an administrator always does.
+export const useRentalAccount = () =>
+  useSelector((state) => {
+    const admin = state.session.user.administrator;
+    return admin || state.session.user.accountType !== 'b2c';
+  });
+
 export const useDeviceReadonly = () =>
   useSelector((state) => {
     const admin = state.session.user.administrator;

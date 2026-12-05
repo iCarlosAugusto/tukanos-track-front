@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import MainPage from './main/MainPage';
 import App from './App';
 import Loader from './common/components/Loader';
+import RentalAccountRoute from './common/components/RentalAccountRoute';
 import { useAsyncTask } from './reactHelper';
 import { devicesActions } from './store';
 import { generateLoginToken } from './common/components/NativeInterface';
@@ -49,6 +50,7 @@ const StatisticsPage = lazy(() => import('./reports/StatisticsPage'));
 const LoginPage = lazy(() => import('./login/LoginPage'));
 const RegisterPage = lazy(() => import('./login/RegisterPage'));
 const ResetPasswordPage = lazy(() => import('./login/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('./login/VerifyEmailPage'));
 const GeofencesPage = lazy(() => import('./other/GeofencesPage'));
 const GeofencePage = lazy(() => import('./settings/GeofencePage'));
 const EventPage = lazy(() => import('./other/EventPage'));
@@ -131,6 +133,7 @@ const Navigation = () => {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/change-server" element={<ChangeServerPage />} />
         <Route path="/" element={<App />}>
           <Route index element={<MainPage />} />
@@ -165,11 +168,13 @@ const Navigation = () => {
             <Route path="drivers" element={<DriversPage />} />
             <Route path="driver/:id" element={<DriverPage />} />
             <Route path="driver" element={<DriverPage />} />
-            <Route path="rentals" element={<RentalsPage />} />
-            <Route path="rental/:id" element={<RentalPage />} />
-            <Route path="rental" element={<RentalPage />} />
-            <Route path="cashier" element={<CashierPage />} />
-            <Route path="payment" element={<PaymentAccountPage />} />
+            <Route element={<RentalAccountRoute />}>
+              <Route path="rentals" element={<RentalsPage />} />
+              <Route path="rental/:id" element={<RentalPage />} />
+              <Route path="rental" element={<RentalPage />} />
+              <Route path="cashier" element={<CashierPage />} />
+              <Route path="payment" element={<PaymentAccountPage />} />
+            </Route>
             <Route path="geofence/:id" element={<GeofencePage />} />
             <Route path="geofence" element={<GeofencePage />} />
             <Route path="groups" element={<GroupsPage />} />
