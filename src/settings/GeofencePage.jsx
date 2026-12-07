@@ -11,9 +11,7 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import EditItemView from './components/EditItemView';
-import EditAttributesAccordion from './components/EditAttributesAccordion';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import useGeofenceAttributes from '../common/attributes/useGeofenceAttributes';
 import SettingsMenu from './components/SettingsMenu';
 import SelectField from '../common/components/SelectField';
 import { geofencesActions } from '../store';
@@ -23,8 +21,6 @@ const GeofencePage = () => {
   const { classes } = useSettingsStyles();
   const dispatch = useDispatch();
   const t = useTranslation();
-
-  const geofenceAttributes = useGeofenceAttributes(t);
 
   const [item, setItem] = useState();
 
@@ -90,11 +86,6 @@ const GeofencePage = () => {
               />
             </AccordionDetails>
           </Accordion>
-          <EditAttributesAccordion
-            attributes={item.attributes}
-            setAttributes={(attributes) => setItem({ ...item, attributes })}
-            definitions={geofenceAttributes}
-          />
         </>
       )}
     </EditItemView>

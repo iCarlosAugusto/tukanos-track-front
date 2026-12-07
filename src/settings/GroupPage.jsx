@@ -5,12 +5,9 @@ import TextField from '@mui/material/TextField';
 import { Accordion, AccordionSummary, AccordionDetails, Typography } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import EditItemView from './components/EditItemView';
-import EditAttributesAccordion from './components/EditAttributesAccordion';
 import SelectField from '../common/components/SelectField';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import SettingsMenu from './components/SettingsMenu';
-import useCommonDeviceAttributes from '../common/attributes/useCommonDeviceAttributes';
-import useGroupAttributes from '../common/attributes/useGroupAttributes';
 import { useCatch } from '../reactHelper';
 import { groupsActions } from '../store';
 import useSettingsStyles from './common/useSettingsStyles';
@@ -20,9 +17,6 @@ const GroupPage = () => {
   const { classes } = useSettingsStyles();
   const dispatch = useDispatch();
   const t = useTranslation();
-
-  const commonDeviceAttributes = useCommonDeviceAttributes(t);
-  const groupAttributes = useGroupAttributes(t);
 
   const [item, setItem] = useState();
 
@@ -70,11 +64,6 @@ const GroupPage = () => {
               />
             </AccordionDetails>
           </Accordion>
-          <EditAttributesAccordion
-            attributes={item.attributes}
-            setAttributes={(attributes) => setItem({ ...item, attributes })}
-            definitions={{ ...commonDeviceAttributes, ...groupAttributes }}
-          />
         </>
       )}
     </EditItemView>

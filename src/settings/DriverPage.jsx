@@ -5,7 +5,6 @@ import TextField from '@mui/material/TextField';
 import { Accordion, AccordionSummary, AccordionDetails, Typography } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import EditItemView from './components/EditItemView';
-import EditAttributesAccordion from './components/EditAttributesAccordion';
 import DriverLicensePhotos, {
   LICENSE_SIDES,
   uploadLicensePhoto,
@@ -209,11 +208,6 @@ const DriverPage = () => {
               </AccordionDetails>
             </Accordion>
           )}
-          <EditAttributesAccordion
-            attributes={item.attributes}
-            setAttributes={(attributes) => setItem({ ...item, attributes })}
-            definitions={{}}
-          />
         </>
       )}
     </EditItemView>

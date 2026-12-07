@@ -29,7 +29,6 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import TwoWheelerIcon from '@mui/icons-material/TwoWheeler';
 import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
 import EditItemView from './components/EditItemView';
-import EditAttributesAccordion from './components/EditAttributesAccordion';
 import SettingsMenu from './components/SettingsMenu';
 import MoneyField from './components/MoneyField';
 import SelectField from '../common/components/SelectField';
@@ -758,14 +757,6 @@ const RentalPage = () => {
     contractNote = t('rentalContractActive');
   }
 
-  const attributes = item && (
-    <EditAttributesAccordion
-      attributes={item.attributes}
-      setAttributes={(value) => setItem({ ...item, attributes: value })}
-      definitions={{}}
-    />
-  );
-
   return (
     <EditItemView
       endpoint="rentals"
@@ -783,7 +774,6 @@ const RentalPage = () => {
             <ContractFields item={item} setItem={setItem} />
           </Paper>
           <ContractTerms item={item} />
-          <Box>{attributes}</Box>
         </Box>
       )}
       {item?.id && (
@@ -794,31 +784,28 @@ const RentalPage = () => {
             reloadKey={summaryKey}
             onChanged={() => setSummaryKey((key) => key + 1)}
           />
-          <Box>
-            <Accordion
-              variant="outlined"
-              disableGutters
-              sx={{ '&::before': { display: 'none' }, borderRadius: 1 }}
-            >
-              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
-                    {t('rentalContract')}
-                  </Typography>
-                  <Typography variant="body2" color="textSecondary">
-                    {[perPeriod(item), deposit(item), allowance(item)].join(' · ')}
-                  </Typography>
-                </Box>
-              </AccordionSummary>
-              <AccordionDetails sx={{ display: 'flex', flexDirection: 'column', gap: 3, pb: 3 }}>
-                <Typography variant="body2" color="textSecondary" sx={{ mt: -1 }}>
-                  {contractNote}
+          <Accordion
+            variant="outlined"
+            disableGutters
+            sx={{ '&::before': { display: 'none' }, borderRadius: 1 }}
+          >
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
+                  {t('rentalContract')}
                 </Typography>
-                <ContractFields item={item} setItem={setItem} />
-              </AccordionDetails>
-            </Accordion>
-            {attributes}
-          </Box>
+                <Typography variant="body2" color="textSecondary">
+                  {[perPeriod(item), deposit(item), allowance(item)].join(' · ')}
+                </Typography>
+              </Box>
+            </AccordionSummary>
+            <AccordionDetails sx={{ display: 'flex', flexDirection: 'column', gap: 3, pb: 3 }}>
+              <Typography variant="body2" color="textSecondary" sx={{ mt: -1 }}>
+                {contractNote}
+              </Typography>
+              <ContractFields item={item} setItem={setItem} />
+            </AccordionDetails>
+          </Accordion>
         </Box>
       )}
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="xs" fullWidth>
