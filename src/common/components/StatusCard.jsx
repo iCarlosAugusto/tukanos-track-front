@@ -1,86 +1,163 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import { Rnd } from 'react-rnd';
 import {
+  ButtonBase,
   Card,
-  CardContent,
-  Typography,
-  CardActions,
+  CardMedia,
+  Divider,
   IconButton,
-  Table,
-  TableBody,
-  TableRow,
-  TableCell,
+  Link,
+  ListItemIcon,
+  ListItemText,
   Menu,
   MenuItem,
-  CardMedia,
-  TableFooter,
-  Link,
-  Tooltip,
+  Typography,
 } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
+import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
 import CloseIcon from '@mui/icons-material/Close';
 import RouteIcon from '@mui/icons-material/Route';
 import SendIcon from '@mui/icons-material/Send';
 import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import PendingIcon from '@mui/icons-material/Pending';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
+import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutlined';
 
 import { useTranslation } from './LocalizationProvider';
 import RemoveDialog from './RemoveDialog';
 import PositionValue from './PositionValue';
+import DriverValue from './DriverValue';
+import EngineLockControl from './EngineLockControl';
 import { useDeviceReadonly, useRestriction } from '../util/permissions';
 import usePositionAttributes from '../attributes/usePositionAttributes';
 import { devicesActions } from '../../store';
 import { useCatch, useCatchCallback } from '../../reactHelper';
 import { useAttributePreference } from '../util/preferences';
+import { formatStatus, getStatusColor } from '../util/formatter';
 import fetchOrThrow from '../util/fetchOrThrow';
+
+dayjs.extend(relativeTime);
 
 const useStyles = makeStyles()((theme, { desktopPadding }) => ({
   card: {
     pointerEvents: 'auto',
     width: theme.dimensions.popupMaxWidth,
-  },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: theme.spacing(1, 1, 0, 2),
-    color: theme.palette.text.secondary,
+    maxWidth: `calc(100vw - ${theme.spacing(2)})`,
+    borderRadius: theme.shape.borderRadius * 3,
   },
   media: {
     height: theme.dimensions.popupImageHeight,
-    '& > div': {
-      color: theme.palette.common.white,
-      mixBlendMode: 'difference',
+    cursor: 'move',
+  },
+  header: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: theme.spacing(1),
+    padding: theme.spacing(1.5, 1, 1, 2),
+    cursor: 'move',
+  },
+  title: {
+    flex: 1,
+    minWidth: 0,
+  },
+  name: {
+    fontWeight: 600,
+    lineHeight: 1.3,
+  },
+  statusLine: {
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    columnGap: theme.spacing(1),
+    marginTop: 2,
+  },
+  status: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 6,
+    fontWeight: 500,
+    '&::before': {
+      content: '""',
+      width: 8,
+      height: 8,
+      borderRadius: '50%',
+      backgroundColor: 'currentColor',
     },
   },
+  close: {
+    marginTop: -2,
+  },
   content: {
-    paddingTop: theme.spacing(1),
-    paddingBottom: theme.spacing(1),
+    padding: theme.spacing(0.5, 2, 1.5),
     maxHeight: theme.dimensions.cardContentMaxHeight,
     overflow: 'auto',
   },
-  icon: {
-    width: '25px',
-    height: '25px',
-    filter: 'brightness(0) invert(1)',
-  },
-  table: {
-    '& .MuiTableCell-sizeSmall': {
-      paddingLeft: 0,
-      paddingRight: 0,
-    },
-    '& .MuiTableCell-sizeSmall:first-of-type': {
-      paddingRight: theme.spacing(1),
+  lead: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: theme.spacing(1),
+    marginBottom: theme.spacing(1),
+    '& svg': {
+      marginTop: 1,
+      color: theme.palette.text.secondary,
     },
   },
-  cell: {
-    borderBottom: 'none',
+  rows: {
+    display: 'grid',
+    gridTemplateColumns: 'auto 1fr',
+    columnGap: theme.spacing(2),
+    rowGap: theme.spacing(0.5),
+    margin: 0,
+    ...theme.typography.body2,
+  },
+  label: {
+    color: theme.palette.text.secondary,
+  },
+  value: {
+    margin: 0,
+    textAlign: 'right',
+    fontVariantNumeric: 'tabular-nums',
+    overflowWrap: 'anywhere',
+  },
+  details: {
+    display: 'inline-block',
+    marginTop: theme.spacing(1),
+  },
+  empty: {
+    padding: theme.spacing(0.5, 2, 1.5),
   },
   actions: {
-    justifyContent: 'space-between',
+    display: 'grid',
+    gridAutoColumns: '1fr',
+    gridAutoFlow: 'column',
+    borderTop: `1px solid ${theme.palette.divider}`,
+    padding: theme.spacing(0.5),
+  },
+  action: {
+    flexDirection: 'column',
+    gap: 2,
+    padding: theme.spacing(0.75, 0.5),
+    borderRadius: theme.shape.borderRadius * 2,
+    color: theme.palette.text.secondary,
+    '&:hover': {
+      color: theme.palette.text.primary,
+      backgroundColor: theme.palette.action.hover,
+    },
+    '&.Mui-focusVisible': {
+      outline: `2px solid ${theme.palette.primary.main}`,
+      outlineOffset: -2,
+    },
+    '&.Mui-disabled': {
+      opacity: 0.4,
+    },
+  },
+  actionLabel: {
+    fontSize: '0.6875rem',
+    lineHeight: 1.2,
   },
   root: {
     pointerEvents: 'none',
@@ -99,25 +176,18 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
   },
 }));
 
-const StatusRow = ({ name, content }) => {
+const ActionButton = ({ icon, label, onClick, disabled }) => {
   const { classes } = useStyles({ desktopPadding: 0 });
-
   return (
-    <TableRow>
-      <TableCell className={classes.cell}>
-        <Typography variant="body2">{name}</Typography>
-      </TableCell>
-      <TableCell className={classes.cell}>
-        <Typography variant="body2" color="textSecondary">
-          {content}
-        </Typography>
-      </TableCell>
-    </TableRow>
+    <ButtonBase className={classes.action} onClick={onClick} disabled={disabled}>
+      {icon}
+      <span className={classes.actionLabel}>{label}</span>
+    </ButtonBase>
   );
 };
 
 const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPadding = 0 }) => {
-  const { classes, cx } = useStyles({ desktopPadding });
+  const { classes } = useStyles({ desktopPadding });
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const t = useTranslation();
@@ -141,7 +211,6 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
   const navigationAppTitle = useAttributePreference('navigationAppTitle');
 
   const [anchorEl, setAnchorEl] = useState(null);
-
   const [removing, setRemoving] = useState(false);
 
   const handleRemove = useCatch(async (removed) => {
@@ -171,6 +240,31 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
     navigate(`/settings/geofence/${item.id}`);
   }, [navigate, position, t]);
 
+  const closeMenuAnd = (action) => () => {
+    setAnchorEl(null);
+    action();
+  };
+
+  const shownKeys = position
+    ? positionItems
+        .split(',')
+        .filter((key) => position.hasOwnProperty(key) || position.attributes.hasOwnProperty(key))
+    : [];
+  const showAddress = shownKeys.includes('address');
+  const rowKeys = shownKeys.filter((key) => key !== 'address');
+  const driverUniqueId = position?.attributes?.driverUniqueId;
+
+  const canRemove = !disableActions && !deviceReadonly;
+  const canShare = !shareDisabled && !user.temporary;
+
+  const renderValue = (key) => (
+    <PositionValue
+      position={position}
+      property={position.hasOwnProperty(key) ? key : null}
+      attribute={position.hasOwnProperty(key) ? null : key}
+    />
+  );
+
   return (
     <>
       <div className={classes.root}>
@@ -179,140 +273,171 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
             default={{ x: 0, y: 0, width: 'auto', height: 'auto' }}
             enableResizing={false}
             dragHandleClassName="draggable-header"
+            cancel="button"
             style={{ position: 'relative' }}
           >
-            <Card elevation={3} className={classes.card}>
-              <CardMedia
-                className={cx('draggable-header', deviceImage && classes.media)}
-                image={deviceImage && `api/media/${device.uniqueId}/${deviceImage}`}
-              >
-                <div className={classes.header}>
-                  <Typography variant="body2" color="inherit">
+            <Card elevation={6} className={classes.card}>
+              {deviceImage && (
+                <CardMedia
+                  className={`draggable-header ${classes.media}`}
+                  image={`api/media/${device.uniqueId}/${deviceImage}`}
+                />
+              )}
+              <div className={`draggable-header ${classes.header}`}>
+                <div className={classes.title}>
+                  <Typography variant="subtitle1" className={classes.name} noWrap>
                     {device.name}
                   </Typography>
-                  <IconButton size="small" color="inherit" onClick={onClose} onTouchStart={onClose}>
-                    <CloseIcon fontSize="small" />
-                  </IconButton>
+                  <div className={classes.statusLine}>
+                    <Typography
+                      variant="caption"
+                      className={classes.status}
+                      sx={{ color: `${getStatusColor(device.status)}.main` }}
+                    >
+                      {formatStatus(device.status, t)}
+                    </Typography>
+                    {device.lastUpdate && (
+                      <Typography variant="caption" color="textSecondary">
+                        {t('statusCardUpdated').replace(
+                          '{time}',
+                          dayjs(device.lastUpdate).fromNow(),
+                        )}
+                      </Typography>
+                    )}
+                  </div>
                 </div>
-              </CardMedia>
-              {position && (
-                <CardContent className={classes.content}>
-                  <Table size="small" className={classes.table}>
-                    <TableBody>
-                      {positionItems
-                        .split(',')
-                        .filter(
-                          (key) =>
-                            position.hasOwnProperty(key) || position.attributes.hasOwnProperty(key),
-                        )
-                        .map((key) => (
-                          <StatusRow
-                            key={key}
-                            name={positionAttributes[key]?.name || key}
-                            content={
-                              <PositionValue
-                                position={position}
-                                property={position.hasOwnProperty(key) ? key : null}
-                                attribute={position.hasOwnProperty(key) ? null : key}
-                              />
-                            }
-                          />
-                        ))}
-                    </TableBody>
-                    <TableFooter>
-                      <TableRow>
-                        <TableCell colSpan={2} className={classes.cell}>
-                          <Typography variant="body2">
-                            <Link component={RouterLink} to={`/position/${position.id}`}>
-                              {t('sharedShowDetails')}
-                            </Link>
-                          </Typography>
-                        </TableCell>
-                      </TableRow>
-                    </TableFooter>
-                  </Table>
-                </CardContent>
+                <IconButton
+                  size="small"
+                  className={classes.close}
+                  onClick={onClose}
+                  onTouchStart={onClose}
+                  aria-label={t('sharedHide')}
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              </div>
+
+              {position ? (
+                <div className={classes.content}>
+                  {showAddress && (
+                    <Typography variant="body2" component="div" className={classes.lead}>
+                      <PlaceOutlinedIcon fontSize="small" />
+                      <span>{renderValue('address')}</span>
+                    </Typography>
+                  )}
+                  {driverUniqueId && (
+                    <Typography variant="body2" component="div" className={classes.lead}>
+                      <PersonOutlineIcon fontSize="small" />
+                      <span>
+                        <DriverValue driverUniqueId={driverUniqueId} />
+                      </span>
+                    </Typography>
+                  )}
+                  {rowKeys.length > 0 && (
+                    <dl className={classes.rows}>
+                      {rowKeys.map((key) => (
+                        <Fragment key={key}>
+                          <dt className={classes.label}>{positionAttributes[key]?.name || key}</dt>
+                          <dd className={classes.value}>{renderValue(key)}</dd>
+                        </Fragment>
+                      ))}
+                    </dl>
+                  )}
+                  <Link
+                    component={RouterLink}
+                    to={`/position/${position.id}`}
+                    variant="body2"
+                    className={classes.details}
+                  >
+                    {t('sharedShowDetails')}
+                  </Link>
+                </div>
+              ) : (
+                <Typography variant="body2" color="textSecondary" className={classes.empty}>
+                  {t('statusCardNoPosition')}
+                </Typography>
               )}
-              <CardActions className={classes.actions} disableSpacing>
-                <Tooltip title={t('sharedExtra')}>
-                  <IconButton
-                    color="secondary"
-                    onClick={(e) => setAnchorEl(e.currentTarget)}
-                    disabled={!position}
-                  >
-                    <PendingIcon />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title={t('reportReplay')}>
-                  <IconButton
-                    onClick={() => navigate(`/replay?deviceId=${deviceId}`)}
-                    disabled={disableActions || !position}
-                  >
-                    <RouteIcon />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title={t('commandTitle')}>
-                  <IconButton
-                    onClick={() => navigate(`/settings/device/${deviceId}/command`)}
-                    disabled={disableActions}
-                  >
-                    <SendIcon />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title={t('sharedEdit')}>
-                  <IconButton
-                    onClick={() => navigate(`/settings/device/${deviceId}`)}
-                    disabled={disableActions || deviceReadonly}
-                  >
-                    <EditIcon />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title={t('sharedRemove')}>
-                  <IconButton
-                    color="error"
-                    onClick={() => setRemoving(true)}
-                    disabled={disableActions || deviceReadonly}
-                  >
-                    <DeleteIcon />
-                  </IconButton>
-                </Tooltip>
-              </CardActions>
+
+              {!disableActions && <EngineLockControl deviceId={deviceId} position={position} />}
+
+              <div className={classes.actions}>
+                {!disableActions && (
+                  <>
+                    <ActionButton
+                      icon={<RouteIcon fontSize="small" />}
+                      label={t('statusCardRoute')}
+                      onClick={() => navigate(`/replay?deviceId=${deviceId}`)}
+                      disabled={!position}
+                    />
+                    <ActionButton
+                      icon={<SendIcon fontSize="small" />}
+                      label={t('statusCardCommands')}
+                      onClick={() => navigate(`/settings/device/${deviceId}/command`)}
+                    />
+                    <ActionButton
+                      icon={<EditIcon fontSize="small" />}
+                      label={t('sharedEdit')}
+                      onClick={() => navigate(`/settings/device/${deviceId}`)}
+                      disabled={deviceReadonly}
+                    />
+                  </>
+                )}
+                <ActionButton
+                  icon={<MoreHorizIcon fontSize="small" />}
+                  label={t('statusCardMore')}
+                  onClick={(e) => setAnchorEl(e.currentTarget)}
+                  disabled={!position && !canShare && !canRemove}
+                />
+              </div>
             </Card>
           </Rnd>
         )}
       </div>
-      {position && (
-        <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={() => setAnchorEl(null)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        {position && [
+          position.protocol === 'jt808' && (
+            <MenuItem key="video" onClick={() => navigate(`/stream?deviceId=${deviceId}`)}>
+              {t('linkLiveVideo')}
+            </MenuItem>
+          ),
+          !readonly && (
+            <MenuItem key="geofence" onClick={closeMenuAnd(handleGeofence)}>
+              {t('sharedCreateGeofence')}
+            </MenuItem>
+          ),
           <MenuItem
-            onClick={() => navigate(`/stream?deviceId=${deviceId}`)}
-            disabled={position.protocol !== 'jt808'}
-          >
-            {t('linkLiveVideo')}
-          </MenuItem>
-          {!readonly && <MenuItem onClick={handleGeofence}>{t('sharedCreateGeofence')}</MenuItem>}
-          <MenuItem
+            key="google"
             component="a"
             target="_blank"
             href={`https://www.google.com/maps/search/?api=1&query=${position.latitude}%2C${position.longitude}`}
           >
             {t('linkGoogleMaps')}
-          </MenuItem>
+          </MenuItem>,
           <MenuItem
+            key="apple"
             component="a"
             target="_blank"
             href={`https://maps.apple.com/?ll=${position.latitude},${position.longitude}`}
           >
             {t('linkAppleMaps')}
-          </MenuItem>
+          </MenuItem>,
           <MenuItem
+            key="street"
             component="a"
             target="_blank"
             href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${position.latitude}%2C${position.longitude}&heading=${position.course}`}
           >
             {t('linkStreetView')}
-          </MenuItem>
-          {navigationAppTitle && navigationAppLink && (
+          </MenuItem>,
+          navigationAppTitle && navigationAppLink && (
             <MenuItem
+              key="navigation"
               component="a"
               target="_blank"
               href={navigationAppLink
@@ -321,14 +446,23 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
             >
               {navigationAppTitle}
             </MenuItem>
-          )}
-          {!shareDisabled && !user.temporary && (
-            <MenuItem onClick={() => navigate(`/settings/device/${deviceId}/share`)}>
-              <Typography color="secondary">{t('sharedShare')}</Typography>
-            </MenuItem>
-          )}
-        </Menu>
-      )}
+          ),
+        ]}
+        {canShare && (
+          <MenuItem onClick={() => navigate(`/settings/device/${deviceId}/share`)}>
+            {t('sharedShare')}
+          </MenuItem>
+        )}
+        {canRemove && (position || canShare) && <Divider />}
+        {canRemove && (
+          <MenuItem onClick={closeMenuAnd(() => setRemoving(true))} sx={{ color: 'error.main' }}>
+            <ListItemIcon sx={{ color: 'inherit' }}>
+              <DeleteOutlineIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{t('statusCardRemoveDevice')}</ListItemText>
+          </MenuItem>
+        )}
+      </Menu>
       <RemoveDialog
         open={removing}
         endpoint="devices"

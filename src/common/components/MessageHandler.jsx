@@ -15,6 +15,7 @@ import { usePrevious } from '../../reactHelper';
 import { messagesActions } from '../../store';
 import { useTranslation } from './LocalizationProvider';
 import { snackBarDurationShortMs } from '../util/duration';
+import translateApiError from '../util/apiErrors';
 
 const MessageHandler = () => {
   const dispatch = useDispatch();
@@ -56,7 +57,7 @@ const MessageHandler = () => {
           severity={severity}
           variant="filled"
         >
-          {displayMessage}
+          {translateApiError(displayMessage, t)}
           {multiline && (
             <>
               {' | '}

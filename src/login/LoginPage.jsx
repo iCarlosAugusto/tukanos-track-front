@@ -9,11 +9,9 @@ import {
   Link,
   Alert,
   IconButton,
-  Tooltip,
 } from '@mui/material';
 import CountryFlag from 'react-country-flag';
 import { makeStyles } from 'tss-react/mui';
-import VpnLockIcon from '@mui/icons-material/VpnLock';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import { useTheme } from '@mui/material/styles';
 import { useDispatch, useSelector } from 'react-redux';
@@ -54,6 +52,12 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(4),
     marginTop: theme.spacing(2),
   },
+  legalContainer: {
+    display: 'flex',
+    justifyContent: 'center',
+    gap: theme.spacing(3),
+    marginTop: theme.spacing(3),
+  },
   registerButton: {
     minWidth: 'unset',
   },
@@ -85,7 +89,6 @@ const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [code, setCode] = useState('');
-  const [showServerTooltip, setShowServerTooltip] = useState(false);
   const [showQr, setShowQr] = useState(false);
 
   const registrationEnabled = useSelector((state) => state.session.server.registration);
@@ -93,7 +96,8 @@ const LoginPage = () => {
     const attributes = state.session.server.attributes;
     return !attributes.language && !attributes['ui.disableLoginLanguage'];
   });
-  const changeEnabled = useSelector((state) => !state.session.server.attributes.disableChange);
+  const termsUrl = useSelector((state) => state.session.server.attributes.termsUrl);
+  const privacyUrl = useSelector((state) => state.session.server.attributes.privacyUrl);
   const emailEnabled = useSelector((state) => state.session.server.emailEnabled);
   const openIdEnabled = useSelector((state) => state.session.server.openIdEnabled);
   const openIdForced = useSelector(
@@ -159,27 +163,9 @@ const LoginPage = () => {
     return () => handleLoginTokenListeners.delete(listener);
   }, []);
 
-  useEffect(() => {
-    if (window.localStorage.getItem('hostname') !== window.location.hostname) {
-      window.localStorage.setItem('hostname', window.location.hostname);
-      setShowServerTooltip(true);
-    }
-  }, []);
-
   return (
     <LoginLayout>
       <div className={classes.options}>
-        {nativeEnvironment && changeEnabled && (
-          <IconButton color="primary" onClick={() => navigate('/change-server')}>
-            <Tooltip
-              title={`${t('settingsServer')}: ${window.location.hostname}`}
-              open={showServerTooltip}
-              arrow
-            >
-              <VpnLockIcon />
-            </Tooltip>
-          </IconButton>
-        )}
         {!nativeEnvironment && (
           <IconButton color="primary" onClick={() => setShowQr(true)}>
             <QrCode2Icon />
@@ -289,6 +275,20 @@ const LoginPage = () => {
           </div>
         )}
       </div>
+      {(termsUrl || privacyUrl) && (
+        <div className={classes.legalContainer}>
+          {termsUrl && (
+            <Link href={termsUrl} target="_blank" rel="noopener" underline="none" variant="caption">
+              {t('userTerms')}
+            </Link>
+          )}
+          {privacyUrl && (
+            <Link href={privacyUrl} target="_blank" rel="noopener" underline="none" variant="caption">
+              {t('userPrivacy')}
+            </Link>
+          )}
+        </div>
+      )}
       <ServerQrCodeDialog open={showQr} onClose={() => setShowQr(false)} />
     </LoginLayout>
   );

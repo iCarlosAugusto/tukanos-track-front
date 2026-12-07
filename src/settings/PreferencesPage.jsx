@@ -348,6 +348,121 @@ const PreferencesPage = () => {
                 />
               </AccordionDetails>
             </Accordion>
+            {user.nexIris && (
+              <Accordion>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                  <Typography variant="subtitle1">{t('rentalWhatsappTitle')}</Typography>
+                </AccordionSummary>
+                <AccordionDetails className={classes.details}>
+                  <Typography variant="body2" color="textSecondary">
+                    {t('rentalWhatsappHelp')}
+                  </Typography>
+                  <FormGroup>
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={!!attributes.rentalWhatsappEnding}
+                          onChange={(e) =>
+                            setAttributes({ ...attributes, rentalWhatsappEnding: e.target.checked })
+                          }
+                        />
+                      }
+                      label={t('rentalWhatsappEnding')}
+                    />
+                  </FormGroup>
+                  {attributes.rentalWhatsappEnding && (
+                    <TextField
+                      type="number"
+                      value={attributes.rentalWhatsappEndingHours ?? 24}
+                      onChange={(e) =>
+                        setAttributes({
+                          ...attributes,
+                          rentalWhatsappEndingHours: Math.max(1, Number(e.target.value) || 1),
+                        })
+                      }
+                      label={t('rentalWhatsappEndingHours')}
+                      slotProps={{ htmlInput: { min: 1 } }}
+                    />
+                  )}
+                  <FormGroup>
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={!!attributes.rentalWhatsappOverdue}
+                          onChange={(e) =>
+                            setAttributes({
+                              ...attributes,
+                              rentalWhatsappOverdue: e.target.checked,
+                            })
+                          }
+                        />
+                      }
+                      label={t('rentalWhatsappOverdue')}
+                    />
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={!!attributes.rentalWhatsappMaintenance}
+                          onChange={(e) =>
+                            setAttributes({
+                              ...attributes,
+                              rentalWhatsappMaintenance: e.target.checked,
+                            })
+                          }
+                        />
+                      }
+                      label={t('rentalWhatsappMaintenance')}
+                    />
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={!!attributes.rentalWhatsappGeofence}
+                          onChange={(e) =>
+                            setAttributes({
+                              ...attributes,
+                              rentalWhatsappGeofence: e.target.checked,
+                            })
+                          }
+                        />
+                      }
+                      label={t('rentalWhatsappGeofence')}
+                    />
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={!!attributes.rentalWhatsappAllowance}
+                          onChange={(e) =>
+                            setAttributes({
+                              ...attributes,
+                              rentalWhatsappAllowance: e.target.checked,
+                            })
+                          }
+                        />
+                      }
+                      label={t('rentalWhatsappAllowance')}
+                    />
+                  </FormGroup>
+                  {attributes.rentalWhatsappAllowance && (
+                    <TextField
+                      type="number"
+                      value={attributes.rentalWhatsappAllowancePercent ?? 80}
+                      onChange={(e) =>
+                        setAttributes({
+                          ...attributes,
+                          rentalWhatsappAllowancePercent: Math.min(
+                            99,
+                            Math.max(1, Number(e.target.value) || 1),
+                          ),
+                        })
+                      }
+                      label={t('rentalWhatsappAllowancePercent')}
+                      helperText={t('rentalWhatsappAllowanceHelp')}
+                      slotProps={{ htmlInput: { min: 1, max: 99 } }}
+                    />
+                  )}
+                </AccordionDetails>
+              </Accordion>
+            )}
           </>
         )}
         <Accordion>
@@ -415,13 +530,19 @@ const PreferencesPage = () => {
                   label={t('settingsConnection')}
                   disabled
                 />
-                <Button variant="outlined" color="primary" onClick={() => navigate('/emulator')}>
-                  {t('sharedEmulator')}
-                </Button>
                 {admin && (
-                  <Button variant="outlined" color="error" onClick={handleReboot}>
-                    {t('serverReboot')}
-                  </Button>
+                  <>
+                    <Button
+                      variant="outlined"
+                      color="primary"
+                      onClick={() => navigate('/emulator')}
+                    >
+                      {t('sharedEmulator')}
+                    </Button>
+                    <Button variant="outlined" color="error" onClick={handleReboot}>
+                      {t('serverReboot')}
+                    </Button>
+                  </>
                 )}
               </AccordionDetails>
             </Accordion>

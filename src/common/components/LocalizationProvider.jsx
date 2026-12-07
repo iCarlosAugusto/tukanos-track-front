@@ -8,11 +8,19 @@ import { sessionActions } from '../../store';
 import fetchOrThrow from '../util/fetchOrThrow';
 
 import en from '../../resources/l10n/en.json';
+import tukanosEn from '../../resources/l10n-tukanos/en.json';
 import 'dayjs/locale/en';
 
 const localeLoaders = import.meta.glob([
   '../../resources/l10n/*.json',
   '!../../resources/l10n/en.json',
+]);
+
+// Tukanos strings live in their own files so that upstream translation updates never conflict.
+// English is merged under every language as the fallback for keys a language does not have yet.
+const tukanosLoaders = import.meta.glob([
+  '../../resources/l10n-tukanos/*.json',
+  '!../../resources/l10n-tukanos/en.json',
 ]);
 
 const dayjsLoaders = {
@@ -134,18 +142,23 @@ const languages = {
   zh_TW: { country: 'TW', name: '中文 (Taiwan)' },
 };
 
-const cache = new Map([['en', Promise.resolve({ data: en, dayjsName: 'en' })]]);
+const cache = new Map([
+  ['en', Promise.resolve({ data: { ...en, ...tukanosEn }, dayjsName: 'en' })],
+]);
 
 const loadLocale = (language) => {
   if (!cache.has(language)) {
     const dataLoader = localeLoaders[`../../resources/l10n/${language}.json`];
     const dayjsLoader = dayjsLoaders[language];
+    const tukanosLoader = tukanosLoaders[`../../resources/l10n-tukanos/${language}.json`];
     cache.set(
       language,
-      Promise.all([dataLoader(), dayjsLoader()]).then(([dataMod, dayjsMod]) => ({
-        data: dataMod.default,
-        dayjsName: dayjsMod.default.name,
-      })),
+      Promise.all([dataLoader(), dayjsLoader(), tukanosLoader?.()]).then(
+        ([dataMod, dayjsMod, tukanosMod]) => ({
+          data: { ...tukanosEn, ...dataMod.default, ...tukanosMod?.default },
+          dayjsName: dayjsMod.default.name,
+        }),
+      ),
     );
   }
   return cache.get(language);

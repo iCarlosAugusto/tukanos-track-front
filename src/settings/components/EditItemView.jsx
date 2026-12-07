@@ -26,6 +26,7 @@ const EditItemView = ({
   onItemSaved,
   menu,
   breadcrumbs,
+  maxWidth = 'xs',
 }) => {
   const navigate = useNavigate();
   const { classes } = useSettingsStyles();
@@ -63,7 +64,8 @@ const EditItemView = ({
       });
 
       if (onItemSaved) {
-        onItemSaved(await response.json());
+        // Tukanos: awaited, so that work after the save (e.g. license photos) ends before leaving.
+        await onItemSaved(await response.json());
       }
       navigate(-1);
     } finally {
@@ -73,7 +75,7 @@ const EditItemView = ({
 
   return (
     <PageLayout menu={menu} breadcrumbs={breadcrumbs}>
-      <Container maxWidth="xs" className={classes.container}>
+      <Container maxWidth={maxWidth} className={classes.container}>
         {item ? (
           children
         ) : (
