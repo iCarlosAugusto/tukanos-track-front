@@ -13,11 +13,32 @@ import {
 // Phones get lists instead of wide tables, and denser tiles and charts.
 export const useMobile = () => useMediaQuery((theme) => theme.breakpoints.down('sm'));
 
-export const Section = ({ title, children }) => (
-  <Box sx={{ mt: 3 }}>
-    <Typography variant="subtitle1" sx={{ px: 2, mb: 1 }}>
-      {title}
-    </Typography>
+// A titled block of a dashboard. The description says in one line what the block holds, and the
+// action, such as a filter, sits at the end of the title row.
+export const Section = ({ title, description, action, id, children }) => (
+  <Box id={id} sx={{ mt: 4, scrollMarginTop: 16 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'flex-end',
+        flexWrap: 'wrap',
+        gap: 1,
+        px: 2,
+        mb: 1,
+      }}
+    >
+      <Box sx={{ flex: '1 1 240px', minWidth: 0 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+          {title}
+        </Typography>
+        {description && (
+          <Typography variant="body2" color="textSecondary">
+            {description}
+          </Typography>
+        )}
+      </Box>
+      {action}
+    </Box>
     {children}
   </Box>
 );
