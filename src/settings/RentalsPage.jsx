@@ -1,14 +1,13 @@
 import { useCallback, useReducer, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useSearchParams } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import {
   Box,
   Chip,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
+  LinearProgress,
+  List,
+  ListItemButton,
   Tab,
   Tabs,
   Table,
@@ -17,6 +16,7 @@ import {
   TableHead,
   TableBody,
   Tooltip,
+  Typography,
 } from '@mui/material';
 import { useAsyncTask, useScrollToLoad, pageSize } from '../reactHelper';
 import { useTranslation } from '../common/components/LocalizationProvider';
@@ -25,11 +25,12 @@ import SettingsMenu from './components/SettingsMenu';
 import AddFab from './components/AddFab';
 import CollectionActions from './components/CollectionActions';
 import TableShimmer from '../common/components/TableShimmer';
-import useSettingsStyles from './common/useSettingsStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import { formatTime } from '../common/util/formatter';
 import { formatMoney } from '../common/util/money';
 import RentalDashboardView from './components/RentalDashboardView';
+import { rentalPath, useMobile } from './components/DashboardParts';
+import { fill, tabular } from './components/RentalStatementView';
 
 export const rentalStatuses = ['scheduled', 'active', 'finished', 'cancelled'];
 
@@ -94,9 +95,35 @@ export const RentalStatusChip = ({ rental }) => {
   );
 };
 
-const RentalList = ({ devices }) => {
-  const { classes } = useSettingsStyles();
+// What the renter owes or has as credit, under the payment state.
+const BalanceText = ({ payment }) => {
   const t = useTranslation();
+  if (!payment || payment.balance === 0) {
+    return null;
+  }
+  const owes = payment.balance > 0;
+  return (
+    <Typography
+      variant="caption"
+      component="p"
+      sx={{ color: owes ? 'text.primary' : 'info.main', mt: 0.5, ...tabular }}
+    >
+      {fill(t(owes ? 'rentalCashierOwes' : 'rentalCashierCredit'), {
+        amount: formatMoney(Math.abs(payment.balance)),
+      })}
+    </Typography>
+  );
+};
+
+const periodText = (item, t) =>
+  item.endTime
+    ? fill(t('rentalListUntil'), { date: formatTime(item.endTime, 'minutes') })
+    : t('rentalOpenEnded');
+
+const RentalList = ({ devices }) => {
+  const t = useTranslation();
+  const navigate = useNavigate();
+  const mobile = useMobile();
 
   const [reloadKey, reload] = useReducer((k) => k + 1, 0);
   const [items, setItems] = useState([]);
@@ -142,73 +169,163 @@ const RentalList = ({ devices }) => {
     async ({ signal }) => {
       void reloadKey;
       setItems([]);
+      setHasMore(true);
       await loadItems(0, signal);
     },
     [reloadKey, loadItems],
   );
 
+  const vehicleName = (item) => devices[item.deviceId]?.name || `#${item.deviceId}`;
+  const renterName = (item) => drivers[item.driverId]?.name || `#${item.driverId}`;
+  const open = (item) => navigate(rentalPath(item.id));
+  const empty = !hasMore && items.length === 0;
+  const emptyText = t(status ? 'rentalListEmptyFilter' : 'rentalListEmpty');
+
   return (
-    <>
-      <Box sx={{ p: 2 }}>
-        <FormControl size="small" sx={{ minWidth: 200 }}>
-          <InputLabel>{t('rentalStatus')}</InputLabel>
-          <Select
-            label={t('rentalStatus')}
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-          >
-            <MenuItem value="">&nbsp;</MenuItem>
-            {rentalStatuses.map((value) => (
-              <MenuItem key={value} value={value}>
-                {t(statusKey(value))}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+    <Box sx={{ width: '100%', maxWidth: 1360, mx: 'auto', pb: 10 }}>
+      <Box
+        role="group"
+        aria-label={t('rentalStatus')}
+        sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, px: 2, pt: 2, pb: 1.5 }}
+      >
+        {['', ...rentalStatuses].map((value) => {
+          const selected = status === value;
+          return (
+            <Chip
+              key={value || 'all'}
+              label={value ? t(statusKey(value)) : t('rentalFilterAll')}
+              color={selected ? 'primary' : 'default'}
+              variant={selected ? 'filled' : 'outlined'}
+              onClick={() => setStatus(value)}
+              aria-pressed={selected}
+            />
+          );
+        })}
       </Box>
-      <Table className={classes.table}>
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('rentalVehicle')}</TableCell>
-            <TableCell>{t('rentalRenter')}</TableCell>
-            <TableCell>{t('rentalStart')}</TableCell>
-            <TableCell>{t('rentalEnd')}</TableCell>
-            <TableCell>{t('rentalStatus')}</TableCell>
-            <TableCell>{t('rentalPayment')}</TableCell>
-            <TableCell className={classes.columnAction} />
-          </TableRow>
-        </TableHead>
-        <TableBody>
+      {mobile ? (
+        <List disablePadding sx={{ borderTop: 1, borderColor: 'divider' }}>
           {items.map((item) => (
-            <TableRow key={item.id}>
-              <TableCell>{devices[item.deviceId]?.name || item.deviceId}</TableCell>
-              <TableCell>{drivers[item.driverId]?.name || item.driverId}</TableCell>
-              <TableCell>{formatTime(item.startTime, 'minutes')}</TableCell>
-              <TableCell>
-                {item.endTime ? formatTime(item.endTime, 'minutes') : t('rentalEndOpen')}
-              </TableCell>
-              <TableCell>
+            <ListItemButton
+              key={item.id}
+              component={RouterLink}
+              to={rentalPath(item.id)}
+              divider
+              sx={{ px: 2, py: 1.25, gap: 2, alignItems: 'flex-start' }}
+            >
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+                  {renterName(item)}
+                </Typography>
+                <Typography variant="caption" color="textSecondary" component="p" noWrap>
+                  {vehicleName(item)}
+                </Typography>
+                <Typography variant="caption" color="textSecondary" component="p" noWrap>
+                  {`${formatTime(item.startTime, 'minutes')} · ${periodText(item, t)}`}
+                </Typography>
+              </Box>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-end',
+                  gap: 0.5,
+                  flexShrink: 0,
+                }}
+              >
                 <RentalStatusChip rental={item} />
-              </TableCell>
-              <TableCell>
                 <RentalPaymentChip rental={item} payment={payments[item.id]} />
-              </TableCell>
-              <TableCell className={classes.columnAction} padding="none">
-                <CollectionActions
-                  itemId={item.id}
-                  editPath="/settings/rental"
-                  endpoint="rentals"
-                  onReload={reload}
-                />
-              </TableCell>
-            </TableRow>
+                <BalanceText payment={payments[item.id]} />
+              </Box>
+            </ListItemButton>
           ))}
-          {hasMore && (
-            <TableShimmer ref={items.length > 0 ? sentinelRef : null} columns={7} endAction />
+          {empty && (
+            <Typography variant="body2" color="textSecondary" sx={{ px: 2, py: 2 }}>
+              {emptyText}
+            </Typography>
           )}
-        </TableBody>
-      </Table>
-    </>
+          {hasMore && (
+            <Box ref={items.length > 0 ? sentinelRef : null} sx={{ px: 2, py: 2 }}>
+              <LinearProgress />
+            </Box>
+          )}
+        </List>
+      ) : (
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('rentalRenter')}</TableCell>
+              <TableCell>{t('rentalVehicle')}</TableCell>
+              <TableCell>{t('rentalListPeriod')}</TableCell>
+              <TableCell>{t('rentalStatus')}</TableCell>
+              <TableCell>{t('rentalPayment')}</TableCell>
+              <TableCell sx={{ width: '1%' }} />
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {items.map((item) => (
+              <TableRow
+                key={item.id}
+                hover
+                tabIndex={0}
+                onClick={() => open(item)}
+                onKeyDown={(event) => event.key === 'Enter' && open(item)}
+                sx={{
+                  cursor: 'pointer',
+                  '&:focus-visible': {
+                    outline: 2,
+                    outlineColor: 'primary.main',
+                    outlineOffset: -2,
+                  },
+                }}
+              >
+                <TableCell>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    {renterName(item)}
+                  </Typography>
+                </TableCell>
+                <TableCell>{vehicleName(item)}</TableCell>
+                <TableCell>
+                  <Typography variant="body2" sx={tabular}>
+                    {formatTime(item.startTime, 'minutes')}
+                  </Typography>
+                  <Typography variant="caption" color="textSecondary" sx={tabular}>
+                    {periodText(item, t)}
+                  </Typography>
+                </TableCell>
+                <TableCell>
+                  <RentalStatusChip rental={item} />
+                </TableCell>
+                <TableCell>
+                  <RentalPaymentChip rental={item} payment={payments[item.id]} />
+                  <BalanceText payment={payments[item.id]} />
+                </TableCell>
+                {/* The menu and its dialogs must not open the rental too. */}
+                <TableCell padding="none" onClick={(event) => event.stopPropagation()}>
+                  <CollectionActions
+                    itemId={item.id}
+                    editPath="/settings/rental"
+                    endpoint="rentals"
+                    onReload={reload}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+            {empty && (
+              <TableRow>
+                <TableCell colSpan={6}>
+                  <Typography variant="body2" color="textSecondary" sx={{ py: 1 }}>
+                    {emptyText}
+                  </Typography>
+                </TableCell>
+              </TableRow>
+            )}
+            {hasMore && (
+              <TableShimmer ref={items.length > 0 ? sentinelRef : null} columns={6} endAction />
+            )}
+          </TableBody>
+        </Table>
+      )}
+    </Box>
   );
 };
 

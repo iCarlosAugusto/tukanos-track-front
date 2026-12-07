@@ -1,8 +1,5 @@
 import { useState } from 'react';
 import {
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
   Alert,
   Box,
   Button,
@@ -11,21 +8,20 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   FormControl,
   IconButton,
   InputLabel,
   MenuItem,
+  Paper,
   Select,
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
   TextField,
   Tooltip,
   Typography,
 } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import AddIcon from '@mui/icons-material/Add';
 import UndoIcon from '@mui/icons-material/Undo';
+import dayjs from 'dayjs';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 import { useAttributePreference } from '../../common/util/preferences';
 import { distanceFromMeters, distanceUnitString } from '../../common/util/converter';
@@ -34,8 +30,7 @@ import { formatMoney, fromCents, toCents } from '../../common/util/money';
 import { useRestriction } from '../../common/util/permissions';
 import fetchOrThrow from '../../common/util/fetchOrThrow';
 import { useAsyncTask, useCatch } from '../../reactHelper';
-import useSettingsStyles from '../common/useSettingsStyles';
-import { RentalPaymentChip } from '../RentalsPage';
+import MoneyField from './MoneyField';
 
 export const entryTypeKeys = {
   rent: 'rentalEntryRent',
@@ -57,6 +52,17 @@ export const paymentMethodKeys = {
   other: 'rentalMethodOther',
 };
 
+// A translated text with its {name} placeholders filled in. A text not loaded yet shows as empty.
+export const fill = (text, values) =>
+  Object.entries(values).reduce(
+    (result, [name, value]) => result.replace(`{${name}}`, value),
+    text || '',
+  );
+
+export const tabular = { fontVariantNumeric: 'tabular-nums' };
+
+export const closedStatuses = ['finished', 'cancelled'];
+
 const moneyTypes = ['payment', 'refund', 'deposit', 'depositRefund'];
 const describedTypes = ['fee', 'discount'];
 
@@ -73,13 +79,6 @@ const balanceSign = {
   depositRefund: 0,
 };
 
-const statusColors = { open: 'warning', settled: 'success', credit: 'info' };
-const statusKeys = {
-  open: 'rentalFinancialOpen',
-  settled: 'rentalFinancialSettled',
-  credit: 'rentalFinancialCredit',
-};
-
 const installmentColors = {
   paid: 'success',
   upcoming: 'default',
@@ -92,6 +91,9 @@ const installmentKeys = {
   due: 'rentalInstallmentDue',
   overdue: 'rentalInstallmentOverdue',
 };
+
+// Rows a list shows before "show all".
+const visibleRows = 5;
 
 // A monthly installment, posted or not: it carries its number and due time.
 const isInstallment = (entry) => Boolean(entry.attributes?.installment);
@@ -117,6 +119,35 @@ const availableTypes = (group, statement) =>
     }
     return true;
   });
+
+// What the statement leads with. A closed rental settles its balance against the deposit still
+// held, so what is left is either to collect or to give back; a running one shows what is owed now.
+const settlementOf = (rental, statement) => {
+  const { balance, depositHeld } = statement;
+  if (closedStatuses.includes(rental.status)) {
+    const settle = balance - depositHeld;
+    if (settle > 0) {
+      return { key: 'rentalSettleCollect', amount: settle, tone: 'warning.main' };
+    }
+    if (settle < 0) {
+      return { key: 'rentalSettleReturn', amount: -settle, tone: 'info.main' };
+    }
+    if (balance > 0) {
+      return { key: 'rentalSettleUseDeposit', amount: balance, tone: 'text.primary' };
+    }
+    return { key: 'rentalSettleDone', amount: 0, tone: 'success.main' };
+  }
+  if (balance > 0) {
+    const overdue = statement.payment?.status === 'overdue';
+    return overdue
+      ? { key: 'rentalSettleOverdue', amount: balance, tone: 'error.main' }
+      : { key: 'rentalSettleOwed', amount: balance, tone: 'warning.main' };
+  }
+  if (balance < 0) {
+    return { key: 'rentalCredit', amount: -balance, tone: 'info.main' };
+  }
+  return { key: 'rentalSettleUpToDate', amount: 0, tone: 'success.main' };
+};
 
 const EntryDialog = ({ group, statement, rental, onClose, onSaved }) => {
   const t = useTranslation();
@@ -194,12 +225,11 @@ const EntryDialog = ({ group, statement, rental, onClose, onSaved }) => {
             </Select>
           </FormControl>
         )}
-        <TextField
-          type="number"
+        <MoneyField
           value={amount}
           onChange={(event) => setAmount(event.target.value)}
           label={t('rentalAmount')}
-          slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
+          autoFocus
         />
         {needsMethod && (
           <FormControl>
@@ -276,11 +306,111 @@ const ReversalDialog = ({ entry, rental, onClose, onSaved }) => {
   );
 };
 
+// A titled block of the rental page, with its rows in an outlined box.
+export const RentalSection = ({ title, description, children }) => (
+  <Box component="section">
+    <Box sx={{ mb: 1 }}>
+      <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
+        {title}
+      </Typography>
+      {description && (
+        <Typography variant="body2" color="textSecondary">
+          {description}
+        </Typography>
+      )}
+    </Box>
+    {children}
+  </Box>
+);
+
+// One line of a list: what it is and when on the left, the amount and its state on the right.
+const Row = ({ first, title, meta, amount, status, action, muted, struck }) => (
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 1.5,
+      pl: 2,
+      pr: action !== undefined ? 1 : 2,
+      py: 1.25,
+      borderTop: first ? 0 : 1,
+      borderColor: 'divider',
+      color: muted ? 'text.secondary' : 'text.primary',
+    }}
+  >
+    <Box sx={{ flex: 1, minWidth: 0 }}>
+      <Typography
+        variant="body2"
+        sx={{ fontWeight: 500, color: 'inherit', textDecoration: struck ? 'line-through' : 'none' }}
+      >
+        {title}
+      </Typography>
+      {meta && (
+        <Typography variant="caption" color="textSecondary" component="p">
+          {meta}
+        </Typography>
+      )}
+    </Box>
+    <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+      <Typography
+        variant="body2"
+        sx={{
+          fontWeight: 500,
+          color: 'inherit',
+          whiteSpace: 'nowrap',
+          textDecoration: struck ? 'line-through' : 'none',
+          ...tabular,
+        }}
+      >
+        {amount}
+      </Typography>
+      {status}
+    </Box>
+    {action !== undefined && <Box sx={{ width: 34, flexShrink: 0 }}>{action}</Box>}
+  </Box>
+);
+
+const ShowAll = ({ hidden, expanded, onToggle }) => {
+  const t = useTranslation();
+  if (!hidden && !expanded) {
+    return null;
+  }
+  return (
+    <Box sx={{ borderTop: 1, borderColor: 'divider', px: 1, py: 0.5 }}>
+      <Button size="small" onClick={onToggle}>
+        {expanded ? t('rentalShowLess') : fill(t('rentalShowAll'), { count: hidden })}
+      </Button>
+    </Box>
+  );
+};
+
+// One line of the money worked out, with a minus for what lowers the balance.
+const LedgerLine = ({ label, amount, out = false, strong = false, children }) => (
+  <Box
+    sx={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'baseline',
+      gap: 2,
+      py: 0.4,
+    }}
+  >
+    <Typography variant="body2" sx={{ fontWeight: strong ? 600 : 400 }}>
+      {label}
+    </Typography>
+    <Typography
+      variant="body2"
+      sx={{ fontWeight: strong ? 600 : 400, textAlign: 'right', ...tabular }}
+    >
+      {children || (out && amount ? `− ${formatMoney(amount)}` : formatMoney(amount))}
+    </Typography>
+  </Box>
+);
+
 const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
   const weekly = rental.billingPeriod === 'weekly';
   const installmentKey = weekly ? 'rentalInstallmentWeekly' : 'rentalInstallment';
   const installmentsKey = weekly ? 'rentalInstallmentsWeekly' : 'rentalInstallments';
-  const { classes } = useSettingsStyles();
   const t = useTranslation();
   const readonly = useRestriction('readonly');
   const distanceUnit = useAttributePreference('distanceUnit');
@@ -288,6 +418,8 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
   const [statement, setStatement] = useState();
   const [dialogGroup, setDialogGroup] = useState(null);
   const [reversing, setReversing] = useState(null);
+  const [allEntries, setAllEntries] = useState(false);
+  const [allInstallments, setAllInstallments] = useState(false);
 
   useAsyncTask(
     async ({ signal }) => {
@@ -320,14 +452,18 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
     statement.entries.filter((e) => e.type === 'reversal').map((e) => e.reversedEntryId),
   );
 
-  const installmentText = (installment) => {
+  const installmentTitle = (number, total) =>
+    `${t(installmentKey)} ${total ? `${number}/${total}` : number}`;
+
+  const installmentMeta = (installment) => {
     const parts = [
-      // An open-ended contract has no known total until the return.
-      installment.total ? `${installment.number}/${installment.total}` : `${installment.number}`,
-      `${t('rentalDueOn')} ${formatTime(installment.dueTime, 'date')}`,
+      fill(t('rentalInstallmentDueOn'), { date: formatTime(installment.dueTime, 'date') }),
     ];
     if (installment.days) {
       parts.push(`${installment.days} ${t('rentalProRataDays')}`);
+    }
+    if (installment.paid > 0 && installment.paid < installment.amount) {
+      parts.push(`${t('rentalInstallmentPaidPart')} ${formatMoney(installment.paid)}`);
     }
     return parts.join(' · ');
   };
@@ -336,13 +472,13 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
     const parts = [];
     if (isInstallment(entry)) {
       parts.push(
-        installmentText({
-          number: entry.attributes.installment,
-          total: entry.attributes.installments,
-          dueTime: entry.attributes.dueTime,
-          days: entry.attributes.days,
+        fill(t('rentalInstallmentDueOn'), {
+          date: formatTime(entry.attributes.dueTime, 'date'),
         }),
       );
+      if (entry.attributes.days) {
+        parts.push(`${entry.attributes.days} ${t('rentalProRataDays')}`);
+      }
     } else if (entry.type === 'rent') {
       parts.push(`${entry.attributes.days} × ${formatMoney(entry.attributes.unitPrice)}`);
     } else if (entry.type === 'extraDistance') {
@@ -380,191 +516,238 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
     return formatMoney(entry.amount);
   };
 
-  const entryRow = (entry, pending) => {
-    const reversed = reversedIds.has(entry.id);
-    const style = {
-      fontStyle: pending ? 'italic' : 'normal',
-      textDecoration: reversed ? 'line-through' : 'none',
-      opacity: pending || reversed ? 0.7 : 1,
-    };
-    return (
-      <TableRow key={pending ? `pending-${entry.type}` : entry.id}>
-        <TableCell sx={style}>
-          <Typography variant="body2">
-            {isInstallment(entry) ? t(installmentKey) : t(entryTypeKeys[entry.type])}
-            {pending && ` (${t('rentalPreview')})`}
-          </Typography>
-          <Typography variant="caption" color="textSecondary">
-            {[pending ? null : formatTime(entry.entryTime, 'minutes'), details(entry)]
-              .filter(Boolean)
-              .join(' · ')}
-          </Typography>
-        </TableCell>
-        <TableCell align="right" sx={{ ...style, whiteSpace: 'nowrap' }}>
-          {signedAmount(entry)}
-        </TableCell>
-        <TableCell padding="none" sx={{ width: 40 }}>
-          {!pending && !readonly && !reversed && entry.type !== 'reversal' && (
-            <Tooltip title={t('rentalReverse')}>
-              <IconButton size="small" onClick={() => setReversing(entry)}>
-                <UndoIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          )}
-        </TableCell>
-      </TableRow>
-    );
-  };
+  const entryTitle = (entry) =>
+    isInstallment(entry)
+      ? installmentTitle(entry.attributes.installment, entry.attributes.installments)
+      : t(entryTypeKeys[entry.type]);
 
-  const totals = [
-    [t('rentalTotalCharges'), statement.charges],
-    [t('rentalTotalDiscounts'), -statement.discounts],
-    [t('rentalTotalPayments'), -statement.payments],
-    [t('rentalTotalRefunds'), statement.refunds],
-    [t('rentalEntryDepositApplied'), -statement.depositApplied],
-  ].filter(([, value]) => value !== 0);
+  const settlement = settlementOf(rental, statement);
+  const closed = closedStatuses.includes(rental.status);
+  const payment = statement.payment;
 
-  const deposit = [
-    [t('rentalDepositContract'), rental.depositAmount || 0],
-    [t('rentalDepositReceived'), statement.depositReceived],
-    [t('rentalDepositAppliedTotal'), statement.depositApplied],
-    [t('rentalDepositRefunded'), statement.depositRefunded],
-  ].filter(([, value]) => value !== 0);
+  let caption = null;
+  if (!closed && payment?.nextDueTime) {
+    const due = dayjs(payment.nextDueTime);
+    caption = fill(t(due.isBefore(dayjs()) ? 'rentalDueSince' : 'rentalNextDueOn'), {
+      date: formatTime(payment.nextDueTime, 'date'),
+      amount: formatMoney(payment.nextDueAmount),
+    });
+  }
+
+  const lines = [
+    { key: 'charged', label: t('rentalLedgerCharged'), amount: statement.charges, always: true },
+    { key: 'pending', label: t('rentalLedgerPending'), amount: statement.pendingCharges },
+    { key: 'discounts', label: t('rentalTotalDiscounts'), amount: statement.discounts, out: true },
+    {
+      key: 'paid',
+      label: t('rentalLedgerPaid'),
+      amount: statement.payments,
+      out: true,
+      always: true,
+    },
+    { key: 'refunds', label: t('rentalTotalRefunds'), amount: statement.refunds },
+    {
+      key: 'applied',
+      label: t('rentalEntryDepositApplied'),
+      amount: statement.depositApplied,
+      out: true,
+    },
+  ].filter((line) => line.always || line.amount);
+
+  let balanceText = formatMoney(0);
+  if (statement.balance > 0) {
+    balanceText = fill(t('rentalCashierOwes'), { amount: formatMoney(statement.balance) });
+  } else if (statement.balance < 0) {
+    balanceText = fill(t('rentalCashierCredit'), { amount: formatMoney(-statement.balance) });
+  }
 
   const toReceive = depositToReceive(rental, statement);
   const showDeposit = (rental.depositAmount || 0) > 0 || statement.depositReceived > 0;
-
   const canPostCharges = rental.status === 'finished' && !statement.chargesPosted && !readonly;
 
-  // Installments not posted yet are listed in their own table, with what is paid of each.
+  // Installments not posted yet are listed in their own block, with what is paid of each.
   const pendingRows = statement.pending.filter((entry) => !isInstallment(entry));
   const installments = statement.installments || [];
 
+  // A long schedule keeps what is not paid and the last payments in view.
+  const recentPaid = new Set(
+    installments
+      .filter((installment) => installment.status === 'paid')
+      .slice(-2)
+      .map((installment) => installment.number),
+  );
+  const shownInstallments = allInstallments
+    ? installments
+    : installments.filter(
+        (installment) => installment.status !== 'paid' || recentPaid.has(installment.number),
+      );
+
+  // Newest first: what just happened is what is looked for.
+  const entries = [...statement.entries].reverse();
+  const shownEntries = allEntries ? entries : entries.slice(0, visibleRows);
+  const hasEntries = entries.length > 0 || pendingRows.length > 0;
+
   return (
-    <Accordion defaultExpanded>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Typography variant="subtitle1">{t('rentalStatement')}</Typography>
-          <Chip
-            size="small"
-            color={statusColors[statement.status]}
-            label={t(statusKeys[statement.status])}
-          />
-          {installments.length > 0 && (
-            <RentalPaymentChip rental={rental} payment={statement.payment} />
-          )}
-        </Box>
-      </AccordionSummary>
-      <AccordionDetails className={classes.details}>
-        <Table size="small">
-          <TableBody>
-            {statement.entries.map((entry) => entryRow(entry, false))}
-            {pendingRows.map((entry) => entryRow(entry, true))}
-            {statement.entries.length === 0 && pendingRows.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={3}>
-                  <Typography variant="body2" color="textSecondary">
-                    {t('rentalNoEntries')}
-                  </Typography>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-        {installments.length > 0 && (
-          <>
-            <Typography variant="subtitle2">{t(installmentsKey)}</Typography>
-            <Table size="small">
-              <TableBody>
-                {installments.map((installment) => (
-                  <TableRow key={installment.number}>
-                    <TableCell>
-                      <Typography variant="body2">{installmentText(installment)}</Typography>
-                      {installment.paid > 0 && installment.paid < installment.amount && (
-                        <Typography variant="caption" color="textSecondary">
-                          {`${t('rentalInstallmentPaidPart')}: ${formatMoney(installment.paid)}`}
-                        </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                      {formatMoney(installment.amount)}
-                    </TableCell>
-                    <TableCell align="right" sx={{ width: 110 }}>
-                      <Chip
-                        size="small"
-                        variant="outlined"
-                        color={installmentColors[installment.status]}
-                        label={t(installmentKeys[installment.status])}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </>
+    <>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }} component="section">
+        <Typography variant="subtitle2" color="textSecondary" component="h2">
+          {t(settlement.key)}
+        </Typography>
+        <Typography
+          sx={{
+            fontWeight: 700,
+            fontSize: { xs: '1.75rem', sm: '2rem' },
+            lineHeight: 1.2,
+            letterSpacing: '-0.01em',
+            color: settlement.tone,
+            ...tabular,
+          }}
+        >
+          {formatMoney(settlement.amount)}
+        </Typography>
+        {caption && (
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
+            {caption}
+          </Typography>
         )}
-        <Table size="small">
-          <TableBody>
-            {totals.map(([label, value]) => (
-              <TableRow key={label}>
-                <TableCell>{label}</TableCell>
-                <TableCell align="right">{formatMoney(value)}</TableCell>
-              </TableRow>
-            ))}
-            <TableRow>
-              <TableCell>
-                <Typography variant="subtitle2">
-                  {statement.balance < 0 ? t('rentalCredit') : t('rentalBalance')}
-                </Typography>
-              </TableCell>
-              <TableCell align="right">
-                <Typography variant="subtitle2">
-                  {formatMoney(Math.abs(statement.balance))}
-                </Typography>
-              </TableCell>
-            </TableRow>
-            {deposit.map(([label, value]) => (
-              <TableRow key={label}>
-                <TableCell>{label}</TableCell>
-                <TableCell align="right">{formatMoney(value)}</TableCell>
-              </TableRow>
-            ))}
-            {showDeposit && (
-              <TableRow>
-                <TableCell>
-                  <Typography variant="subtitle2">{t('rentalDepositHeld')}</Typography>
-                </TableCell>
-                <TableCell align="right">
-                  <Typography variant="subtitle2">{formatMoney(statement.depositHeld)}</Typography>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-        {toReceive > 0 && rental.status !== 'cancelled' && (
-          <Alert severity="warning">
-            {`${t('rentalDepositToReceive')}: ${formatMoney(toReceive)}`}
-          </Alert>
-        )}
-        {!readonly && (
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            {canPostCharges && (
-              <Button variant="contained" onClick={postCharges}>
+        {canPostCharges && (
+          <Alert
+            severity="warning"
+            sx={{ mt: 2 }}
+            action={
+              <Button color="inherit" size="small" onClick={postCharges}>
                 {t('rentalPostCharges')}
               </Button>
-            )}
-            <Button variant="outlined" onClick={() => setDialogGroup('payment')}>
+            }
+          >
+            {t('rentalChargesNotPosted')}
+          </Alert>
+        )}
+        <Divider sx={{ my: 2 }} />
+        {lines.map((line) => (
+          <LedgerLine key={line.key} label={line.label} amount={line.amount} out={line.out} />
+        ))}
+        <Divider sx={{ my: 1 }} />
+        <LedgerLine label={t('rentalCashierBalanceCol')} strong>
+          {balanceText}
+        </LedgerLine>
+        {showDeposit && (
+          <LedgerLine label={t('rentalCashierDepositInHand')} amount={statement.depositHeld} />
+        )}
+        {toReceive > 0 && rental.status !== 'cancelled' && (
+          <Typography variant="caption" component="p" sx={{ color: 'warning.main', mt: 0.5 }}>
+            {fill(t('rentalDepositMissing'), { amount: formatMoney(toReceive) })}
+          </Typography>
+        )}
+        {!readonly && (
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2.5 }}>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => setDialogGroup('payment')}
+            >
               {t('rentalAddPayment')}
             </Button>
-            <Button variant="outlined" onClick={() => setDialogGroup('charge')}>
-              {t('rentalAddCharge')}
-            </Button>
-            <Button variant="outlined" onClick={() => setDialogGroup('deposit')}>
-              {t('rentalAddDeposit')}
-            </Button>
+            <Button onClick={() => setDialogGroup('charge')}>{t('rentalAddCharge')}</Button>
+            <Button onClick={() => setDialogGroup('deposit')}>{t('rentalAddDeposit')}</Button>
           </Box>
         )}
-      </AccordionDetails>
+      </Paper>
+
+      {installments.length > 0 && (
+        <RentalSection title={t(installmentsKey)}>
+          <Paper variant="outlined">
+            {shownInstallments.map((installment, index) => (
+              <Row
+                key={installment.number}
+                first={index === 0}
+                title={installmentTitle(installment.number, installment.total)}
+                meta={installmentMeta(installment)}
+                amount={formatMoney(installment.amount)}
+                muted={installment.status === 'paid'}
+                status={
+                  <Chip
+                    size="small"
+                    variant="outlined"
+                    color={installmentColors[installment.status]}
+                    label={t(installmentKeys[installment.status])}
+                    sx={{ mt: 0.5, height: 22 }}
+                  />
+                }
+              />
+            ))}
+            <ShowAll
+              hidden={installments.length - shownInstallments.length}
+              expanded={allInstallments}
+              onToggle={() => setAllInstallments(!allInstallments)}
+            />
+          </Paper>
+        </RentalSection>
+      )}
+
+      <RentalSection title={t('rentalEntries')}>
+        <Paper variant="outlined">
+          {pendingRows.map((entry, index) => (
+            <Row
+              key={`pending-${entry.type}`}
+              first={index === 0}
+              title={entryTitle(entry)}
+              meta={details(entry)}
+              amount={signedAmount(entry)}
+              muted
+              status={
+                <Typography variant="caption" color="textSecondary">
+                  {t('rentalPreview')}
+                </Typography>
+              }
+              action={readonly ? undefined : null}
+            />
+          ))}
+          {shownEntries.map((entry, index) => {
+            const reversed = reversedIds.has(entry.id);
+            const reversible = !readonly && !reversed && entry.type !== 'reversal';
+            return (
+              <Row
+                key={entry.id}
+                first={index === 0 && pendingRows.length === 0}
+                title={entryTitle(entry)}
+                meta={[formatTime(entry.entryTime, 'minutes'), details(entry)]
+                  .filter(Boolean)
+                  .join(' · ')}
+                amount={signedAmount(entry)}
+                muted={reversed}
+                struck={reversed}
+                action={
+                  readonly
+                    ? undefined
+                    : reversible && (
+                        <Tooltip title={t('rentalReverse')}>
+                          <IconButton
+                            size="small"
+                            onClick={() => setReversing(entry)}
+                            aria-label={t('rentalReverse')}
+                          >
+                            <UndoIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )
+                }
+              />
+            );
+          })}
+          {!hasEntries && (
+            <Typography variant="body2" color="textSecondary" sx={{ px: 2, py: 1.5 }}>
+              {t('rentalNoEntriesHint')}
+            </Typography>
+          )}
+          <ShowAll
+            hidden={entries.length - shownEntries.length}
+            expanded={allEntries}
+            onToggle={() => setAllEntries(!allEntries)}
+          />
+        </Paper>
+      </RentalSection>
+
       {dialogGroup && (
         <EntryDialog
           group={dialogGroup}
@@ -582,7 +765,7 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
           onSaved={saved}
         />
       )}
-    </Accordion>
+    </>
   );
 };
 

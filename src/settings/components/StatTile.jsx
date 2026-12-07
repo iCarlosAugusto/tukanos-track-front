@@ -11,6 +11,40 @@ export const percentChange = (value, previous) => {
   return ((value - previous) / Math.abs(previous)) * 100;
 };
 
+// The change against the previous period: an arrow, the amount and what it compares with. Nothing
+// when there is nothing to compare with, or when the change rounds to zero.
+export const StatChange = ({ change, changeUnit = '%', compareLabel, upIsGood = true }) => {
+  const theme = useTheme();
+  const colors = deltaColors[theme.palette.mode];
+  if (change === null || change === undefined || !Number.isFinite(change)) {
+    return null;
+  }
+  if (Math.round(Math.abs(change)) === 0) {
+    return null;
+  }
+  const up = change >= 0;
+  const good = up === upIsGood;
+  const Icon = up ? ArrowDropUpIcon : ArrowDropDownIcon;
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        color: good ? colors.up : colors.down,
+      }}
+    >
+      <Icon fontSize="small" />
+      <Typography variant="caption" sx={{ color: 'inherit', fontWeight: 600 }}>
+        {`${Math.abs(change).toFixed(0)}${changeUnit}`}
+      </Typography>
+      <Typography variant="caption" color="textSecondary" sx={{ ml: 0.5 }}>
+        {compareLabel}
+      </Typography>
+    </Box>
+  );
+};
+
 // A headline number. With a change it shows an arrow and the comparison, otherwise the hint. An
 // icon and a tone mark a value that needs attention.
 const StatTile = ({
@@ -24,32 +58,15 @@ const StatTile = ({
   icon,
   tone,
 }) => {
-  const theme = useTheme();
-  const colors = deltaColors[theme.palette.mode];
-  let delta = null;
-  if (change !== null && Number.isFinite(change)) {
-    const up = change >= 0;
-    const good = up === upIsGood;
-    const Icon = up ? ArrowDropUpIcon : ArrowDropDownIcon;
-    delta = (
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          color: good ? colors.up : colors.down,
-        }}
-      >
-        <Icon fontSize="small" />
-        <Typography variant="caption" sx={{ color: 'inherit', fontWeight: 600 }}>
-          {`${Math.abs(change).toFixed(0)}${changeUnit}`}
-        </Typography>
-        <Typography variant="caption" color="textSecondary" sx={{ ml: 0.5 }}>
-          {compareLabel}
-        </Typography>
-      </Box>
-    );
-  }
+  const delta = (
+    <StatChange
+      change={change}
+      changeUnit={changeUnit}
+      compareLabel={compareLabel}
+      upIsGood={upIsGood}
+    />
+  );
+  const hasDelta = change !== null && Number.isFinite(change) && Math.round(Math.abs(change)) !== 0;
   return (
     <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, minWidth: 0 }}>
       <Typography variant="body2" color="textSecondary">
@@ -77,7 +94,9 @@ const StatTile = ({
           {value}
         </Typography>
       </Box>
-      {delta || (
+      {hasDelta ? (
+        delta
+      ) : (
         <Typography variant="caption" color="textSecondary">
           {hint}
         </Typography>
