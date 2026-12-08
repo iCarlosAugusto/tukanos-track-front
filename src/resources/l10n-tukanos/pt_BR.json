@@ -473,5 +473,8 @@
   "commandNoteSetConnection": "Se o servidor ou a porta estiverem errados, o rastreador deixa de se comunicar.",
   "commandNoteFirmwareUpdate": "O rastreador fica fora do ar durante a atualização.",
   "commandNoteModeDeepSleep": "O rastreador passa a enviar posições raramente.",
-  "commandNoteEngineStop": "Corta o motor. Evite com o veículo em movimento."
+  "commandNoteEngineStop": "Corta o motor. Evite com o veículo em movimento.",
+  "commandPresetText": "Envia o texto {data}.",
+  "commandPresetParams": "Obter parâmetros",
+  "commandPanelReply": "Resposta do rastreador às {time}"
 }

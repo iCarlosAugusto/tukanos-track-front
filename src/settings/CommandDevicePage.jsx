@@ -126,6 +126,18 @@ const NOTES = {
   modeDeepSleep: 'commandNoteModeDeepSleep',
 };
 
+// Some protocols only offer a custom command, but their trackers answer well known text
+// commands. These presets send that text, and stand in for a type the protocol lacks.
+const PRESETS = {
+  gt06: [
+    { key: 'where', group: 'location', type: 'positionSingle', data: 'WHERE#' },
+    { key: 'status', group: 'device', type: 'getDeviceStatus', data: 'STATUS#' },
+    { key: 'version', group: 'device', type: 'getVersion', data: 'VERSION#' },
+    { key: 'param', group: 'device', label: 'commandPresetParams', data: 'PARAM#' },
+    { key: 'reset', group: 'device', type: 'rebootDevice', data: 'RESET#' },
+  ],
+};
+
 const normalize = (value) => (value || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const useStyles = makeStyles()((theme) => ({
@@ -177,6 +189,18 @@ const useStyles = makeStyles()((theme) => ({
   },
   detection: {
     marginTop: theme.spacing(1.5),
+  },
+  reply: {
+    marginTop: theme.spacing(1.5),
+    padding: theme.spacing(1, 1.5),
+    borderLeft: `3px solid ${theme.palette.success.main}`,
+    backgroundColor: theme.palette.action.hover,
+    borderRadius: theme.shape.borderRadius,
+  },
+  replyText: {
+    marginTop: 2,
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere',
   },
   tools: {
     display: 'flex',
@@ -452,6 +476,7 @@ const CommandDevicePage = () => {
   const [expanded, setExpanded] = useState(null);
   const [sending, setSending] = useState(null);
   const [results, setResults] = useState({});
+  const [lastSent, setLastSent] = useState(null);
 
   useAsyncTask(
     async ({ signal }) => {
@@ -486,10 +511,12 @@ const CommandDevicePage = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
+      const time = new Date();
       setResults((current) => ({
         ...current,
-        [key]: { queued: response.status === 202, time: new Date() },
+        [key]: { queued: response.status === 202, time },
       }));
+      setLastSent(time);
     } finally {
       setSending(null);
     }
@@ -497,7 +524,16 @@ const CommandDevicePage = () => {
 
   const types = catalog?.types || [];
   const saved = catalog?.saved || [];
+  const presets =
+    types.includes('custom') && !viaSms
+      ? (PRESETS[position?.protocol] || []).filter((preset) => !types.includes(preset.type))
+      : [];
   const detected = types.filter((type) => type !== 'custom');
+  // A reply counts only when it arrived after the last command sent from this screen.
+  const reply =
+    lastSent && position?.attributes?.result && new Date(position.serverTime) > lastSent
+      ? position.attributes.result
+      : null;
   // Without a position the server cannot tell the protocol and offers only a custom command.
   const waiting = catalog && !limitCommands && detected.length === 0 && !position;
 
@@ -518,6 +554,20 @@ const CommandDevicePage = () => {
       command: { type },
     });
 
+    const presetRow = (preset) => ({
+      key: `preset-${preset.key}`,
+      label: t(preset.label || prefixString('command', preset.type)),
+      note: [
+        NOTES[preset.type] ? t(NOTES[preset.type]) : null,
+        t('commandPresetText').replace('{data}', preset.data),
+      ]
+        .filter(Boolean)
+        .join(' '),
+      risk: RISK[preset.type],
+      fields: [],
+      command: { type: 'custom', attributes: { data: preset.data } },
+    });
+
     const result = GROUPS.map((group) => ({
       key: group.key,
       icon: group.icon,
@@ -525,7 +575,10 @@ const CommandDevicePage = () => {
       rows:
         enginePanel && group.key === 'engine'
           ? []
-          : group.types.filter((type) => types.includes(type)).map(typeRow),
+          : [
+              ...presets.filter((preset) => preset.group === group.key).map(presetRow),
+              ...group.types.filter((type) => types.includes(type)).map(typeRow),
+            ],
     }));
 
     const other = types.filter((type) => !known.has(type));
@@ -567,7 +620,7 @@ const CommandDevicePage = () => {
         normalize(label).includes(normalize(query)),
       ));
 
-  const total = detected.length + saved.length;
+  const total = detected.length + presets.length + saved.length;
   const statusColor = theme.palette[getStatusColor(device?.status)]?.main;
 
   let detection;
@@ -579,9 +632,9 @@ const CommandDevicePage = () => {
     detection = t('commandPanelWaiting');
   } else {
     detection =
-      detected.length === 1
+      detected.length + presets.length === 1
         ? t('commandPanelDetectedOne')
-        : t('commandPanelDetectedMany').replace('{count}', detected.length);
+        : t('commandPanelDetectedMany').replace('{count}', detected.length + presets.length);
   }
 
   return (
@@ -617,6 +670,19 @@ const CommandDevicePage = () => {
           >
             {detection}
           </Typography>
+          {reply && (
+            <div className={classes.reply} role="status">
+              <Typography variant="caption" color="text.secondary">
+                {t('commandPanelReply').replace(
+                  '{time}',
+                  dayjs(position.serverTime).format('HH:mm'),
+                )}
+              </Typography>
+              <Typography variant="body2" className={classes.replyText}>
+                {reply}
+              </Typography>
+            </div>
+          )}
           {!catalog && <LinearProgress className={classes.summaryProgress} />}
         </Paper>
 
@@ -699,7 +765,9 @@ const CommandDevicePage = () => {
                   onSend={(attributes) =>
                     handleSend(
                       row.key,
-                      row.command.id ? row.command : { ...row.command, attributes },
+                      row.command.id || row.command.attributes
+                        ? row.command
+                        : { ...row.command, attributes },
                     )
                   }
                 />

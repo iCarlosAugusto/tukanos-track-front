@@ -473,5 +473,8 @@
   "commandNoteSetConnection": "If the server or port is wrong, the tracker stops reporting.",
   "commandNoteFirmwareUpdate": "The tracker is offline during the update.",
   "commandNoteModeDeepSleep": "The tracker reports positions only rarely.",
-  "commandNoteEngineStop": "Cuts the engine. Avoid while the vehicle is moving."
+  "commandNoteEngineStop": "Cuts the engine. Avoid while the vehicle is moving.",
+  "commandPresetText": "Sends the text {data}.",
+  "commandPresetParams": "Get parameters",
+  "commandPanelReply": "Tracker reply at {time}"
 }
