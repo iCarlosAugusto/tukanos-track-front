@@ -26,15 +26,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import FileInput from '../common/components/FileInput';
 import RemoveDialog from '../common/components/RemoveDialog';
 import { sessionActions } from '../store';
-import EditAttributesAccordion from './components/EditAttributesAccordion';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import SelectField from '../common/components/SelectField';
 import PageLayout from '../common/components/PageLayout';
 import SettingsMenu from './components/SettingsMenu';
-import useCommonDeviceAttributes from '../common/attributes/useCommonDeviceAttributes';
-import useCommonUserAttributes from '../common/attributes/useCommonUserAttributes';
 import { useAsyncTask, useCatch } from '../reactHelper';
-import useServerAttributes from '../common/attributes/useServerAttributes';
 import useMapStyles from '../map/core/useMapStyles';
 import { map } from '../map/core/MapView';
 import useSettingsStyles from './common/useSettingsStyles';
@@ -47,9 +43,6 @@ const ServerPage = () => {
   const t = useTranslation();
 
   const mapStyles = useMapStyles();
-  const commonUserAttributes = useCommonUserAttributes(t);
-  const commonDeviceAttributes = useCommonDeviceAttributes(t);
-  const serverAttributes = useServerAttributes(t);
 
   const original = useSelector((state) => state.session.server);
   const [item, setItem] = useState({ ...original });
@@ -383,15 +376,6 @@ const ServerPage = () => {
                 />
               </AccordionDetails>
             </Accordion>
-            <EditAttributesAccordion
-              attributes={item.attributes}
-              setAttributes={(attributes) => setItem({ ...item, attributes })}
-              definitions={{
-                ...commonUserAttributes,
-                ...commonDeviceAttributes,
-                ...serverAttributes,
-              }}
-            />
           </>
         )}
         <div className={classes.buttons}>

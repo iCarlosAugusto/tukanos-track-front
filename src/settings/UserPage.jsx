@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import dayjs from 'dayjs';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   Accordion,
   AccordionSummary,
@@ -28,15 +28,12 @@ import CachedIcon from '@mui/icons-material/Cached';
 import CloseIcon from '@mui/icons-material/Close';
 import { useDispatch, useSelector } from 'react-redux';
 import EditItemView from './components/EditItemView';
-import EditAttributesAccordion from './components/EditAttributesAccordion';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import useUserAttributes from '../common/attributes/useUserAttributes';
 import { sessionActions } from '../store';
 import SelectField from '../common/components/SelectField';
 import PasswordField from '../common/components/PasswordField';
 import TotpQrCodeButton from '../common/components/TotpQrCodeButton';
 import SettingsMenu from './components/SettingsMenu';
-import useCommonUserAttributes from '../common/attributes/useCommonUserAttributes';
 import { useAdministrator, useRestriction, useManager } from '../common/util/permissions';
 import { useCatch } from '../reactHelper';
 import useMapStyles from '../map/core/useMapStyles';
@@ -60,8 +57,6 @@ const UserPage = () => {
   const totpForce = useSelector((state) => state.session.server.attributes.totpForce);
 
   const mapStyles = useMapStyles();
-  const commonUserAttributes = useCommonUserAttributes(t);
-  const userAttributes = useUserAttributes(t);
 
   const { id } = useParams();
   const [item, setItem] = useState(id === currentUser.id.toString() ? currentUser : null);
@@ -87,21 +82,6 @@ const UserPage = () => {
     });
     closeRevokeDialog();
   });
-
-  const [searchParams, setSearchParams] = useSearchParams();
-  const attribute = searchParams.get('attribute');
-
-  useEffect(() => {
-    if (item && attribute) {
-      if (!item.attributes.hasOwnProperty(attribute)) {
-        setItem({ ...item, attributes: { ...item.attributes, [attribute]: '' } });
-
-        const newParams = new URLSearchParams(searchParams);
-        newParams.delete('attribute');
-        setSearchParams(newParams, { replace: true });
-      }
-    }
-  }, [item, searchParams, setSearchParams, attribute]);
 
   const onItemSaved = (result) => {
     if (result.id === currentUser.id) {
@@ -134,7 +114,7 @@ const UserPage = () => {
     >
       {item && (
         <>
-          <Accordion defaultExpanded={!attribute}>
+          <Accordion defaultExpanded>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Typography variant="subtitle1">{t('sharedRequired')}</Typography>
             </AccordionSummary>
@@ -498,13 +478,6 @@ const UserPage = () => {
               </AccordionDetails>
             </Accordion>
           )}
-          <EditAttributesAccordion
-            attribute={attribute}
-            attributes={item.attributes}
-            setAttributes={(attributes) => setItem({ ...item, attributes })}
-            definitions={{ ...commonUserAttributes, ...userAttributes }}
-            focusAttribute={attribute}
-          />
           {item.id === currentUser.id && !currentUser.administrator && (
             <Button
               variant="outlined"
