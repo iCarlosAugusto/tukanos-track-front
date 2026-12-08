@@ -127,7 +127,7 @@ const SettingsMenu = () => {
                 selected={location.pathname.startsWith('/settings/calendar')}
               />
             )}
-            {!features.disableComputedAttributes && (
+            {admin && !features.disableComputedAttributes && (
               <MenuItem
                 title={t('sharedComputedAttributes')}
                 link="/settings/attributes"
@@ -175,16 +175,18 @@ const SettingsMenu = () => {
           />
         )}
       </List>
-      <Divider />
-      <List>
-        <MenuItem
-          title={t('settingsProtocols')}
-          link="/settings/protocols"
-          icon={<RouterIcon />}
-          selected={location.pathname === '/settings/protocols'}
-        />
-        {manager && (
-          <>
+      {manager && (
+        <>
+          <Divider />
+          <List>
+            {admin && (
+              <MenuItem
+                title={t('settingsProtocols')}
+                link="/settings/protocols"
+                icon={<RouterIcon />}
+                selected={location.pathname === '/settings/protocols'}
+              />
+            )}
             <MenuItem
               title={t('serverAnnouncement')}
               link="/settings/announcement"
@@ -208,9 +210,9 @@ const SettingsMenu = () => {
                 location.pathname !== `/settings/user/${userId}`
               }
             />
-          </>
-        )}
-      </List>
+          </List>
+        </>
+      )}
     </>
   );
 };

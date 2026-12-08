@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes, useSearchParams } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useSearchParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import MainPage from './main/MainPage';
 import App from './App';
@@ -8,6 +8,7 @@ import { useAsyncTask } from './reactHelper';
 import { devicesActions } from './store';
 import { generateLoginToken } from './common/components/NativeInterface';
 import { useLocalization } from './common/components/LocalizationProvider';
+import { useAdministrator } from './common/util/permissions';
 import fetchOrThrow from './common/util/fetchOrThrow';
 
 const CombinedReportPage = lazy(() => import('./reports/CombinedReportPage'));
@@ -68,6 +69,11 @@ const AccountDeletionPage = lazy(() => import('./settings/AccountDeletionPage'))
 const EmulatorPage = lazy(() => import('./other/EmulatorPage'));
 const StreamPage = lazy(() => import('./other/StreamPage'));
 const AuditPage = lazy(() => import('./reports/AuditPage'));
+
+const AdminRoute = () => {
+  const admin = useAdministrator();
+  return admin ? <Outlet /> : <Navigate to="/" replace />;
+};
 
 const Navigation = () => {
   const dispatch = useDispatch();
@@ -147,16 +153,18 @@ const Navigation = () => {
             <Route path="accumulators/:deviceId" element={<AccumulatorsPage />} />
             <Route path="announcement" element={<AnnouncementPage />} />
             <Route path="account-deletion" element={<AccountDeletionPage />} />
-            <Route path="protocols" element={<ProtocolsPage />} />
             <Route path="calendars" element={<CalendarsPage />} />
             <Route path="calendar/:id" element={<CalendarPage />} />
             <Route path="calendar" element={<CalendarPage />} />
             <Route path="commands" element={<CommandsPage />} />
             <Route path="command/:id" element={<CommandPage />} />
             <Route path="command" element={<CommandPage />} />
-            <Route path="attributes" element={<ComputedAttributesPage />} />
-            <Route path="attribute/:id" element={<ComputedAttributePage />} />
-            <Route path="attribute" element={<ComputedAttributePage />} />
+            <Route element={<AdminRoute />}>
+              <Route path="protocols" element={<ProtocolsPage />} />
+              <Route path="attributes" element={<ComputedAttributesPage />} />
+              <Route path="attribute/:id" element={<ComputedAttributePage />} />
+              <Route path="attribute" element={<ComputedAttributePage />} />
+            </Route>
             <Route path="devices" element={<DevicesPage />} />
             <Route path="device/:id/connections" element={<DeviceConnectionsPage />} />
             <Route path="device/:id/command" element={<CommandDevicePage />} />
