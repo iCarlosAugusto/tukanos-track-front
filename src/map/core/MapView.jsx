@@ -100,8 +100,9 @@ const MapView = ({ children }) => {
   useEffect(() => {
     const attribution = new maplibregl.AttributionControl({ compact: true });
     const navigation = new maplibregl.NavigationControl();
-    map.addControl(attribution, theme.direction === 'rtl' ? 'bottom-left' : 'bottom-right');
-    map.addControl(navigation, theme.direction === 'rtl' ? 'top-left' : 'top-right');
+    const position = theme.direction === 'rtl' ? 'top-left' : 'top-right';
+    map.addControl(navigation, position);
+    map.addControl(attribution, position);
     return () => {
       map.removeControl(navigation);
       map.removeControl(attribution);
