@@ -129,6 +129,7 @@ const PreferencesPage = () => {
                         'locationIqStreets',
                         'locationIqDark',
                         'openFreeMap',
+                        'openFreeMapDark',
                       ]
                     }
                     onChange={(e, child) => {

@@ -688,5 +688,7 @@
   "mapFirstStep2": "Install the tracker and turn on the vehicle.",
   "mapFirstStep3": "Wait for the first position: it shows up here by itself.",
   "mapFirstAction": "Register vehicle",
-  "mapAddVehicle": "Add vehicle"
+  "mapAddVehicle": "Add vehicle",
+  "mapNoPosition": "No position yet",
+  "mapOpenFreeMapDark": "OpenFreeMap Dark"
 }

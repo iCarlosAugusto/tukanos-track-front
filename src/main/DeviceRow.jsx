@@ -19,13 +19,7 @@ import ErrorIcon from '@mui/icons-material/Error';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { devicesActions } from '../store';
-import {
-  formatAlarm,
-  formatBoolean,
-  formatPercentage,
-  formatStatus,
-  getStatusColor,
-} from '../common/util/formatter';
+import { formatAlarm, formatBoolean, formatPercentage } from '../common/util/formatter';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import { mapIconKey, mapIcons } from '../map/core/preloadImages';
 import { useAdministrator } from '../common/util/permissions';
@@ -87,7 +81,7 @@ export const describeDevice = (item, position, speedUnit, t) => {
       text: t('mapNoSignalFor').replace('{time}', dayjs(item.lastUpdate).fromNow(true)),
     };
   }
-  return { key: getStatusColor(item.status), text: formatStatus(item.status, t) };
+  return { key: 'neutral', text: t('mapNoPosition') };
 };
 
 const DeviceRow = ({ devices, index, style }) => {

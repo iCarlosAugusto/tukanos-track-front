@@ -688,5 +688,7 @@
   "mapFirstStep2": "Instale o rastreador e ligue o veículo.",
   "mapFirstStep3": "Espere a primeira posição: ela aparece aqui sozinha.",
   "mapFirstAction": "Cadastrar veículo",
-  "mapAddVehicle": "Adicionar veículo"
+  "mapAddVehicle": "Adicionar veículo",
+  "mapNoPosition": "Sem posição ainda",
+  "mapOpenFreeMapDark": "OpenFreeMap escuro"
 }

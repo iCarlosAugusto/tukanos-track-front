@@ -54,6 +54,12 @@ export default () => {
         available: true,
       },
       {
+        id: 'openFreeMapDark',
+        title: t('mapOpenFreeMapDark'),
+        style: 'https://tiles.openfreemap.org/styles/dark',
+        available: true,
+      },
+      {
         id: 'locationIqStreets',
         title: t('mapLocationIqStreets'),
         style: `https://tiles.locationiq.com/v3/streets/vector.json?key=${locationIqKey}`,

@@ -78,11 +78,12 @@ const MapView = ({ children }) => {
   const mapStyles = useMapStyles();
   const activeMapStyles = useAttributePreference(
     'activeMapStyles',
-    'openFreeMap,locationIqStreets,locationIqDark',
+    'openFreeMapDark,openFreeMap,locationIqStreets,locationIqDark',
   );
+  // Tukanos: new storage key so the dark map becomes the default once, also for existing browsers.
   const [selectedStyleId, setSelectedStyleId] = usePersistedState(
-    'selectedMapStyle',
-    usePreference('map', 'openFreeMap'),
+    'tukanosMapStyle',
+    usePreference('map', theme.palette.mode === 'dark' ? 'openFreeMapDark' : 'openFreeMap'),
   );
   const maxZoom = useAttributePreference('web.maxZoom');
 
