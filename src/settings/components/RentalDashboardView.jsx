@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link as RouterLink } from 'react-router-dom';
 import dayjs from 'dayjs';
 import {
@@ -41,6 +42,20 @@ import PeriodSelector, { eachDay, fetchPeriodReports, usePeriod } from './Period
 import { StatChange, percentChange } from './StatTile';
 import { DataTable, MobileList, MobileRow, Section, rentalPath, useMobile } from './DashboardParts';
 import { fill, tabular } from './RentalStatementView';
+import { devicesActions } from '../../store';
+import { maintenanceStatus } from '../common/maintenanceCatalog';
+import {
+  AgendaFilter,
+  CashierStrip,
+  DayTotals,
+  FleetMap,
+  OpenMapButton,
+  TodayHeader,
+  WeekStrip,
+  agendaFilters,
+  monoFont,
+  paymentTotal,
+} from './TodayParts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const AGENDA_DAYS = 7;
@@ -471,6 +486,7 @@ const eventKeys = {
   pickup: 'rentalDashboardPickup',
   return: 'rentalDashboardReturn',
   payment: 'rentalAgendaPayment',
+  offline: 'rentalTodayOfflineEvent',
 };
 
 const Agenda = ({ groups, vehicleName, renterName }) => {
@@ -514,9 +530,10 @@ const Agenda = ({ groups, vehicleName, renterName }) => {
           </Box>
           {group.events.map((event) => (
             <ListItemButton
-              key={`${event.type}-${event.rental.id}`}
+              key={event.key || `${event.type}-${event.rental.id}`}
               component={RouterLink}
-              to={rentalPath(event.rental.id)}
+              to={event.to || rentalPath(event.rental.id)}
+              onClick={event.onClick}
               sx={{
                 px: 2,
                 py: 1,
@@ -540,12 +557,12 @@ const Agenda = ({ groups, vehicleName, renterName }) => {
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography variant="body2">
                   <Box component="span" sx={{ fontWeight: 600 }}>
-                    {t(eventKeys[event.type])}
+                    {t(event.labelKey || eventKeys[event.type])}
                   </Box>
-                  {` · ${renterName(event.rental.driverId)}`}
+                  {` · ${event.who || renterName(event.rental.driverId)}`}
                 </Typography>
                 <Typography variant="caption" color="textSecondary" component="p" noWrap>
-                  {vehicleName(event.rental.deviceId)}
+                  {event.detail || vehicleName(event.rental.deviceId)}
                 </Typography>
               </Box>
               <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
@@ -662,6 +679,21 @@ const RentalDashboardView = ({ devices }) => {
   const [drivers, setDrivers] = useState({});
   const [payments, setPayments] = useState({});
   const [tableOpen, setTableOpen] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const [cashier, setCashier] = useState();
+  const [maintenances, setMaintenances] = useState([]);
+  const dispatch = useDispatch();
+  const positionsByDevice = useSelector((state) => state.session.positions);
+
+  // What came in this month, for the totals of the day and the cash strip.
+  useAsyncTask(async ({ signal }) => {
+    const query = new URLSearchParams({
+      from: dayjs().startOf('month').toISOString(),
+      to: dayjs().toISOString(),
+    });
+    const response = await fetchOrThrow(`api/rentals/cashier?${query.toString()}`, { signal });
+    setCashier(await response.json());
+  }, []);
 
   useAsyncTask(async ({ signal }) => {
     const response = await fetchOrThrow('api/drivers', { signal });
@@ -693,6 +725,27 @@ const RentalDashboardView = ({ devices }) => {
   const report = reports?.current;
   const previous = reports?.previous;
   const openIds = (report?.open || []).map((rental) => rental.id).join(',');
+  const vehicleIds = (report?.vehicles || []).map((vehicle) => vehicle.deviceId).join(',');
+
+  // Maintenance plans of each vehicle of the fleet, for the alerts of the agenda.
+  useAsyncTask(
+    async ({ signal }) => {
+      const loaded = await Promise.all(
+        vehicleIds
+          .split(',')
+          .filter(Boolean)
+          .map(async (deviceId) => {
+            const response = await fetchOrThrow(`api/maintenance?deviceId=${deviceId}`, {
+              signal,
+            });
+            const items = await response.json();
+            return items.map((maintenance) => ({ deviceId: Number(deviceId), maintenance }));
+          }),
+      );
+      setMaintenances(loaded.flat());
+    },
+    [vehicleIds],
+  );
 
   // What each open rental owes and when the next installment falls due, for the agenda.
   useAsyncTask(
@@ -736,7 +789,64 @@ const RentalDashboardView = ({ devices }) => {
     },
     now,
   );
-  const groups = groupEvents(agendaEvents(report.open, payments, now), now, t);
+  // Fleet alerts next to the contract events: a rented vehicle that stopped reporting, and a
+  // maintenance that is due or close to it.
+  const alerts = [];
+  report.open
+    .filter((rental) => rental.status === 'active')
+    .forEach((rental) => {
+      const device = devices[rental.deviceId];
+      if (device && device.status !== 'online') {
+        alerts.push({
+          type: 'offline',
+          key: `offline-${rental.deviceId}`,
+          rental,
+          time: now,
+          late: false,
+          detail: device.lastUpdate
+            ? `${vehicleName(rental.deviceId)} · ${fill(t('rentalTodayOfflineSince'), {
+                date: shortTime(device.lastUpdate),
+              })}`
+            : vehicleName(rental.deviceId),
+          to: '/',
+          onClick: () => dispatch(devicesActions.selectId(rental.deviceId)),
+        });
+      }
+    });
+  maintenances.forEach(({ deviceId, maintenance }) => {
+    const status = maintenanceStatus(maintenance, positionsByDevice[deviceId]);
+    if (status.state === 'overdue' || status.state === 'soon') {
+      alerts.push({
+        type: 'maintenance',
+        key: `maintenance-${maintenance.id}-${deviceId}`,
+        time: now,
+        late: status.state === 'overdue',
+        labelKey:
+          status.state === 'overdue' ? 'rentalTodayMaintenanceDue' : 'rentalTodayMaintenanceSoon',
+        who: maintenance.name,
+        detail: vehicleName(deviceId),
+        to: '/settings/maintenances',
+      });
+    }
+  });
+  const events = [...agendaEvents(report.open, payments, now), ...alerts];
+  const test = (agendaFilters.find(([key]) => key === filter) || agendaFilters[0])[2];
+  const groups = groupEvents(events.filter(test), now, t);
+
+  const lateCount = events.filter((event) => event.late).length;
+  const todayCount = events.filter((event) => !event.late && event.time.isSame(now, 'day')).length;
+  const offlineCount = alerts.filter((event) => event.type === 'offline').length;
+  const summary = [
+    lateCount || todayCount
+      ? fill(t('rentalTodaySummary'), { late: lateCount, today: todayCount })
+      : t('rentalTodayAllClear'),
+    offlineCount ? fill(t('rentalTodayOffline'), { count: offlineCount }) : null,
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const fleetPositions = report.vehicles
+    .map((vehicle) => positionsByDevice[vehicle.deviceId])
+    .filter(Boolean);
 
   const distance = (meters) =>
     `${Math.round(distanceFromMeters(meters, distanceUnit)).toLocaleString()} ${distanceUnitString(
@@ -811,6 +921,21 @@ const RentalDashboardView = ({ devices }) => {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1360, mx: 'auto', pb: 10 }}>
+      <TodayHeader summary={summary} />
+
+      <Section
+        title={t('rentalTodayWeek')}
+        action={
+          <Typography color="textSecondary" sx={{ fontFamily: monoFont, fontSize: 13 }}>
+            {fill(t('rentalTodayWeekTotal'), { amount: formatMoney(paymentTotal(events)) })}
+          </Typography>
+        }
+      >
+        <Box sx={{ px: 2 }}>
+          <WeekStrip events={events} now={now} onSelect={() => setFilter('payments')} />
+        </Box>
+      </Section>
+
       <Box
         sx={{
           display: 'grid',
@@ -818,9 +943,32 @@ const RentalDashboardView = ({ devices }) => {
           alignItems: 'start',
         }}
       >
-        <Section title={t('rentalDashboardAgenda')} description={t('rentalAgendaHint')}>
+        <Section
+          title={t('rentalDashboardAgenda')}
+          description={t('rentalTodayAgendaHint')}
+          action={<AgendaFilter events={events} value={filter} onChange={setFilter} />}
+        >
           <Box sx={{ px: 2 }}>
             <Agenda groups={groups} vehicleName={vehicleName} renterName={renterName} />
+          </Box>
+        </Section>
+        <Section title={t('rentalTodayTotals')}>
+          <Box sx={{ px: 2 }}>
+            <DayTotals events={events} now={now} cashier={cashier} fleet={fleet} />
+          </Box>
+        </Section>
+      </Box>
+
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 6fr) minmax(0, 5fr)' },
+          alignItems: 'start',
+        }}
+      >
+        <Section title={t('rentalTodayMap')} action={<OpenMapButton />}>
+          <Box sx={{ px: 2 }}>
+            <FleetMap positions={fleetPositions} />
           </Box>
         </Section>
         <Section title={t('rentalBoardTitle')} description={t('rentalBoardHint')}>
@@ -952,6 +1100,12 @@ const RentalDashboardView = ({ devices }) => {
           )}
         </Section>
       </Box>
+
+      <Section title={t('rentalTodayCashier')}>
+        <Box sx={{ px: 2 }}>
+          <CashierStrip cashier={cashier} />
+        </Box>
+      </Section>
     </Box>
   );
 };
