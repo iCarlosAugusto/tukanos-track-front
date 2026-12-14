@@ -50,7 +50,7 @@ const EventsDrawer = ({ open, onClose }) => {
     <Drawer anchor="right" open={open} onClose={onClose}>
       <Toolbar className={classes.toolbar} disableGutters>
         <Typography variant="h6" className={classes.title}>
-          {t('reportEvents')}
+          {t('mapAlerts')}
         </Typography>
         <IconButton
           size="small"

@@ -187,6 +187,7 @@ const MainPage = () => {
               setFilterSort={setFilterSort}
               filterMap={filterMap}
               setFilterMap={setFilterMap}
+              onEventsClick={features.disableEvents ? null : onEventsClick}
             />
             {(devicesOpen || desktop) && filteredDevices.length > 0 && (
               <div className={classes.chips}>

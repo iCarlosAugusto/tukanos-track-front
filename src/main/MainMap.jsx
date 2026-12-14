@@ -57,7 +57,7 @@ const MainMap = ({ filteredPositions, selectedPosition, onEventsClick }) => {
         <MapDefaultCamera filteredPositions={filteredPositions} />
         <MapSelectedDevice />
         <MapRuler positions={filteredPositions} onActiveChange={setRulerActive} />
-        {!features.disableEvents && (
+        {!features.disableEvents && features.disableDeviceList && (
           <MapNotification enabled={eventsAvailable} onClick={onEventsClick} />
         )}
       </MapView>

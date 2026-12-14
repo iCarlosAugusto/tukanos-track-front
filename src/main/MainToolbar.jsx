@@ -25,6 +25,7 @@ import MapIcon from '@mui/icons-material/Map';
 import DnsIcon from '@mui/icons-material/Dns';
 import AddIcon from '@mui/icons-material/Add';
 import TuneIcon from '@mui/icons-material/Tune';
+import NotificationsIcon from '@mui/icons-material/NotificationsNone';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import { useDeviceReadonly } from '../common/util/permissions';
 import DeviceRow from './DeviceRow';
@@ -55,6 +56,7 @@ const MainToolbar = ({
   setFilterSort,
   filterMap,
   setFilterMap,
+  onEventsClick,
 }) => {
   const { classes } = useStyles();
   const theme = useTheme();
@@ -67,6 +69,7 @@ const MainToolbar = ({
   const devices = useSelector((state) => state.devices.items);
   const devicesLoaded = useSelector((state) => state.devices.loaded);
   const geofences = useSelector((state) => state.geofences.items);
+  const eventsCount = useSelector((state) => state.events.items.length);
 
   const toolbarRef = useRef();
   const inputRef = useRef();
@@ -212,6 +215,15 @@ const MainToolbar = ({
           </FormGroup>
         </div>
       </Popover>
+      {onEventsClick && (
+        <Tooltip title={t('mapAlerts')}>
+          <IconButton onClick={onEventsClick} aria-label={t('mapAlerts')}>
+            <Badge color="warning" badgeContent={eventsCount} max={99}>
+              <NotificationsIcon />
+            </Badge>
+          </IconButton>
+        </Tooltip>
+      )}
       <IconButton edge="end" onClick={() => navigate('/settings/device')} disabled={deviceReadonly}>
         <Tooltip
           open={!deviceReadonly && devicesLoaded && Object.keys(devices).length === 0}
