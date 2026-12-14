@@ -72,6 +72,7 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
     padding: theme.spacing(1.5, 2),
   },
   wideAction: {
+    ...theme.typography.button,
     flexDirection: 'row',
     gap: theme.spacing(0.75),
     padding: theme.spacing(0.75, 1.75),
