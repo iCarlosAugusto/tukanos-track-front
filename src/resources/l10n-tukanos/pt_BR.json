@@ -675,5 +675,18 @@
   "menuAdmin": "Administração",
   "menuMore": "Mais",
   "loginTagline": "Sua frota e seus contratos num lugar só",
-  "loginEyebrow": "Rastreamento e locação"
+  "loginEyebrow": "Rastreamento e locação",
+  "mapMoving": "Rodando",
+  "mapStopped": "Parado",
+  "mapNoSignal": "Sem sinal",
+  "mapNoSignalFor": "Sem sinal há {time}",
+  "mapFilterAll": "Todos",
+  "mapAlerts": "Alertas",
+  "mapFirstTitle": "Ligue seu primeiro rastreador",
+  "mapFirstText": "Em poucos minutos ele aparece aqui no mapa.",
+  "mapFirstStep1": "Cadastre o veículo com o IMEI que está na etiqueta do rastreador.",
+  "mapFirstStep2": "Instale o rastreador e ligue o veículo.",
+  "mapFirstStep3": "Espere a primeira posição: ela aparece aqui sozinha.",
+  "mapFirstAction": "Cadastrar veículo",
+  "mapAddVehicle": "Adicionar veículo"
 }

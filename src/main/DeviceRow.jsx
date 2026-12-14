@@ -31,6 +31,7 @@ import { mapIconKey, mapIcons } from '../map/core/preloadImages';
 import { useAdministrator } from '../common/util/permissions';
 import EngineIcon from '../resources/images/data/engine.svg?react';
 import { useAttributePreference } from '../common/util/preferences';
+import { speedFromKnots, speedUnitString } from '../common/util/converter';
 import GeofencesValue from '../common/components/GeofencesValue';
 import DriverValue from '../common/components/DriverValue';
 import MotionBar from './components/MotionBar';
@@ -60,10 +61,34 @@ const useStyles = makeStyles()((theme) => ({
   neutral: {
     color: theme.palette.neutral.main,
   },
-  selected: {
-    backgroundColor: theme.palette.action.selected,
+  row: {
+    margin: theme.spacing(0.5, 1),
+    height: `calc(100% - ${theme.spacing(1)})`,
+    borderRadius: theme.shape.borderRadius * 1.5,
+    border: `1px solid ${theme.palette.divider}`,
+    '&.Mui-selected': {
+      borderColor: theme.palette.primary.main,
+    },
   },
 }));
+
+// Tukanos: the row says what the vehicle is doing in words (moving at, stopped, no signal for).
+export const describeDevice = (item, position, speedUnit, t) => {
+  if (item.status === 'online' && position) {
+    if (position.attributes?.motion || position.speed > 2) {
+      const speed = `${Math.round(speedFromKnots(position.speed, speedUnit))} ${speedUnitString(speedUnit, t)}`;
+      return { key: 'success', text: `${t('mapMoving')} · ${speed}` };
+    }
+    return { key: 'neutral', text: t('mapStopped') };
+  }
+  if (item.lastUpdate) {
+    return {
+      key: 'warning',
+      text: t('mapNoSignalFor').replace('{time}', dayjs(item.lastUpdate).fromNow(true)),
+    };
+  }
+  return { key: getStatusColor(item.status), text: formatStatus(item.status, t) };
+};
 
 const DeviceRow = ({ devices, index, style }) => {
   const { classes } = useStyles();
@@ -78,6 +103,7 @@ const DeviceRow = ({ devices, index, style }) => {
 
   const devicePrimary = useAttributePreference('devicePrimary', 'name');
   const deviceSecondary = useAttributePreference('deviceSecondary', '');
+  const speedUnit = useAttributePreference('speedUnit');
 
   const resolveFieldValue = (field) => {
     if (field === 'geofenceIds') {
@@ -98,12 +124,7 @@ const DeviceRow = ({ devices, index, style }) => {
   const secondaryValue = resolveFieldValue(deviceSecondary);
 
   const secondaryText = () => {
-    let status;
-    if (item.status === 'online' || !item.lastUpdate) {
-      status = formatStatus(item.status, t);
-    } else {
-      status = dayjs(item.lastUpdate).fromNow();
-    }
+    const status = describeDevice(item, position, speedUnit, t);
     return (
       <>
         {secondaryValue && (
@@ -112,7 +133,7 @@ const DeviceRow = ({ devices, index, style }) => {
             {' • '}
           </>
         )}
-        <span className={classes[getStatusColor(item.status)]}>{status}</span>
+        <span className={classes[status.key]}>{status.text}</span>
       </>
     );
   };
@@ -124,7 +145,7 @@ const DeviceRow = ({ devices, index, style }) => {
         onClick={() => dispatch(devicesActions.selectId(item.id))}
         disabled={!admin && item.disabled}
         selected={selectedDeviceId === item.id}
-        className={selectedDeviceId === item.id ? classes.selected : null}
+        className={classes.row}
       >
         <ListItemAvatar>
           <Avatar>

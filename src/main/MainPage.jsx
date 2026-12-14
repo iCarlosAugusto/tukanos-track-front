@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useCallback, useEffect } from 'react';
-import { Paper } from '@mui/material';
+import { Chip, Paper } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -14,6 +14,16 @@ import useFilter from './useFilter';
 import MainToolbar from './MainToolbar';
 import { useAttributePreference } from '../common/util/preferences';
 import useFeatures from '../common/util/useFeatures';
+import { useTranslation } from '../common/components/LocalizationProvider';
+
+const isMoving = (position) => !!position && (position.attributes?.motion || position.speed > 2);
+
+const quickFilters = {
+  all: () => true,
+  moving: (device, position) => device.status === 'online' && isMoving(position),
+  stopped: (device, position) => device.status === 'online' && !isMoving(position),
+  noSignal: (device) => device.status !== 'online',
+};
 
 const MainMap = lazy(() => import('./MainMap'));
 
@@ -42,6 +52,15 @@ const useStyles = makeStyles()((theme) => ({
   header: {
     pointerEvents: 'auto',
     zIndex: 6,
+    [theme.breakpoints.up('md')]: {
+      borderRadius: `${theme.shape.borderRadius * 2}px ${theme.shape.borderRadius * 2}px 0 0`,
+    },
+  },
+  chips: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: theme.spacing(0.75),
+    padding: theme.spacing(0, 2, 1.5),
   },
   footer: {
     pointerEvents: 'auto',
@@ -62,6 +81,9 @@ const useStyles = makeStyles()((theme) => ({
     zIndex: 4,
     display: 'flex',
     minHeight: 0,
+    [theme.breakpoints.up('md')]: {
+      borderRadius: `0 0 ${theme.shape.borderRadius * 2}px ${theme.shape.borderRadius * 2}px`,
+    },
   },
 }));
 
@@ -69,6 +91,7 @@ const MainPage = () => {
   const { classes } = useStyles();
   const dispatch = useDispatch();
   const theme = useTheme();
+  const t = useTranslation();
 
   const features = useFeatures();
 
@@ -93,6 +116,17 @@ const MainPage = () => {
   });
   const [filterSort, setFilterSort] = usePersistedState('filterSort', '');
   const [filterMap, setFilterMap] = usePersistedState('filterMap', false);
+
+  const [quick, setQuick] = useState('all');
+  const quickCount = (key) =>
+    filteredDevices.filter((d) => quickFilters[key](d, positions[d.id])).length;
+  const listDevices = filteredDevices.filter((d) => quickFilters[quick](d, positions[d.id]));
+  const quickLabels = {
+    all: t('mapFilterAll'),
+    moving: t('mapMoving'),
+    stopped: t('mapStopped'),
+    noSignal: t('mapNoSignal'),
+  };
 
   const [devicesOpen, setDevicesOpen] = useState(desktop);
   const [eventsOpen, setEventsOpen] = useState(false);
@@ -128,7 +162,7 @@ const MainPage = () => {
       )}
       <div className={classes.sidebar}>
         {!features.disableDeviceList && (
-          <Paper square elevation={3} className={classes.header}>
+          <Paper square elevation={desktop ? 0 : 3} className={classes.header}>
             <MainToolbar
               filteredDevices={filteredDevices}
               devicesOpen={devicesOpen}
@@ -142,6 +176,20 @@ const MainPage = () => {
               filterMap={filterMap}
               setFilterMap={setFilterMap}
             />
+            {(devicesOpen || desktop) && filteredDevices.length > 0 && (
+              <div className={classes.chips}>
+                {Object.keys(quickFilters).map((key) => (
+                  <Chip
+                    key={key}
+                    label={`${quickLabels[key]} ${quickCount(key)}`}
+                    color={quick === key ? 'primary' : 'default'}
+                    variant={quick === key ? 'filled' : 'outlined'}
+                    onClick={() => setQuick(key)}
+                    size="small"
+                  />
+                ))}
+              </div>
+            )}
           </Paper>
         )}
         <div className={classes.middle}>
@@ -162,7 +210,7 @@ const MainPage = () => {
               className={classes.contentList}
               style={devicesOpen ? {} : { visibility: 'hidden' }}
             >
-              <DeviceList devices={filteredDevices} />
+              <DeviceList devices={listDevices} />
             </Paper>
           )}
         </div>

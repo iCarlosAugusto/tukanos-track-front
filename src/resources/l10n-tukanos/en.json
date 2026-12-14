@@ -675,5 +675,18 @@
   "menuAdmin": "Administration",
   "menuMore": "More",
   "loginTagline": "Your fleet and your contracts in one place",
-  "loginEyebrow": "Tracking and rental"
+  "loginEyebrow": "Tracking and rental",
+  "mapMoving": "Moving",
+  "mapStopped": "Stopped",
+  "mapNoSignal": "No signal",
+  "mapNoSignalFor": "No signal for {time}",
+  "mapFilterAll": "All",
+  "mapAlerts": "Alerts",
+  "mapFirstTitle": "Connect your first tracker",
+  "mapFirstText": "In a few minutes it shows up here on the map.",
+  "mapFirstStep1": "Register the vehicle with the IMEI printed on the tracker label.",
+  "mapFirstStep2": "Install the tracker and turn on the vehicle.",
+  "mapFirstStep3": "Wait for the first position: it shows up here by itself.",
+  "mapFirstAction": "Register vehicle",
+  "mapAddVehicle": "Add vehicle"
 }
