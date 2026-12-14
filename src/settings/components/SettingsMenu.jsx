@@ -24,7 +24,12 @@ import PersonRemoveIcon from '@mui/icons-material/PersonRemove';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useTranslation } from '../../common/components/LocalizationProvider';
-import { useAdministrator, useManager, useRestriction } from '../../common/util/permissions';
+import {
+  useAdministrator,
+  useManager,
+  useRentalAccount,
+  useRestriction,
+} from '../../common/util/permissions';
 import useFeatures from '../../common/util/useFeatures';
 import MenuItem from '../../common/components/MenuItem';
 import { nativeEnvironment } from '../../common/components/NativeInterface';
@@ -36,6 +41,7 @@ const SettingsMenu = () => {
   const readonly = useRestriction('readonly');
   const admin = useAdministrator();
   const manager = useManager();
+  const rentalAccount = useRentalAccount();
   const userId = useSelector((state) => state.session.user.id);
   const supportLink = useSelector((state) => state.session.server.attributes.support);
   const billingLink = useSelector((state) => state.session.user.attributes.billingLink);
@@ -95,7 +101,7 @@ const SettingsMenu = () => {
                 selected={location.pathname.startsWith('/settings/driver')}
               />
             )}
-            {!features.disableDrivers && (
+            {!features.disableDrivers && rentalAccount && (
               <MenuItem
                 title={t('rentalTitle')}
                 link="/settings/rentals"
@@ -103,7 +109,7 @@ const SettingsMenu = () => {
                 selected={location.pathname.startsWith('/settings/rental')}
               />
             )}
-            {!features.disableDrivers && (
+            {!features.disableDrivers && rentalAccount && (
               <MenuItem
                 title={t('rentalCashier')}
                 link="/settings/cashier"
@@ -111,7 +117,7 @@ const SettingsMenu = () => {
                 selected={location.pathname.startsWith('/settings/cashier')}
               />
             )}
-            {!features.disableDrivers && (
+            {!features.disableDrivers && rentalAccount && (
               <MenuItem
                 title={t('paymentAccount')}
                 link="/settings/payment"
