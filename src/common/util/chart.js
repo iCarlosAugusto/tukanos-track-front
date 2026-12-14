@@ -1,8 +1,8 @@
 // Categorical slots 1 and 2 of the reference data-viz palette, validated as an adjacent pair against
 // the page background of each theme (#fafafa light, #212121 dark).
 export const seriesColors = {
-  light: { first: '#2a78d6', second: '#eb6834', grid: '#e1e0d9', axis: '#c3c2b7' },
-  dark: { first: '#3987e5', second: '#d95926', grid: '#2c2c2a', axis: '#383835' },
+  light: { first: '#0B6B58', second: '#2a78d6', grid: '#e1e5e3', axis: '#c3cbc8' },
+  dark: { first: '#2FE6A0', second: '#6FA8FF', grid: '#1C262E', axis: '#24313A' },
 };
 
 export const deltaColors = {

@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import { ThemeProvider, useMediaQuery } from '@mui/material';
+import { ThemeProvider } from '@mui/material';
 import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
 import { prefixer } from 'stylis';
@@ -23,8 +23,8 @@ const AppThemeProvider = ({ children }) => {
   const server = useSelector((state) => state.session.server);
   const { direction } = useLocalization();
 
-  const preferDarkMode = useMediaQuery('(prefers-color-scheme: dark)');
-  const darkMode = useAttributePreference('darkMode', preferDarkMode);
+  // Tukanos: the brand is dark, so it is the default; the user can still pick the light mode.
+  const darkMode = useAttributePreference('darkMode', true);
 
   const themeInstance = theme(server, darkMode, direction);
 

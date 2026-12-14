@@ -13,8 +13,32 @@ export default {
   },
   MuiButton: {
     styleOverrides: {
+      root: {
+        borderRadius: 999,
+      },
       sizeMedium: {
         height: '40px',
+      },
+    },
+  },
+  MuiFab: {
+    styleOverrides: {
+      root: ({ theme }) => ({
+        color: theme.palette.primary.contrastText,
+      }),
+    },
+  },
+  MuiPaper: {
+    styleOverrides: {
+      root: {
+        backgroundImage: 'none',
+      },
+    },
+  },
+  MuiChip: {
+    styleOverrides: {
+      root: {
+        fontWeight: 500,
       },
     },
   },
