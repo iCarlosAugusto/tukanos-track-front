@@ -16,11 +16,13 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import MapIcon from '@mui/icons-material/Map';
 import PersonIcon from '@mui/icons-material/Person';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import DashboardIcon from '@mui/icons-material/SpaceDashboard';
 
 import { sessionActions } from '../../store';
 import { useTranslation } from './LocalizationProvider';
 import { useRestriction } from '../util/permissions';
 import { nativePostMessage } from './NativeInterface';
+import { useRentalHome } from '../util/rentalHome';
 
 const BottomMenu = () => {
   const navigate = useNavigate();
@@ -29,6 +31,7 @@ const BottomMenu = () => {
   const t = useTranslation();
 
   const readonly = useRestriction('readonly');
+  const rentalHome = useRentalHome();
   const disableReports = useRestriction('disableReports');
   const devices = useSelector((state) => state.devices.items);
   const user = useSelector((state) => state.session.user);
@@ -49,6 +52,9 @@ const BottomMenu = () => {
     }
     if (location.pathname === '/') {
       return 'map';
+    }
+    if (location.pathname === '/today') {
+      return 'today';
     }
     return null;
   };
@@ -92,6 +98,9 @@ const BottomMenu = () => {
 
   const handleSelection = (event, value) => {
     switch (value) {
+      case 'today':
+        navigate('/today');
+        break;
       case 'map':
         navigate('/');
         break;
@@ -128,6 +137,9 @@ const BottomMenu = () => {
   return (
     <Paper square elevation={3}>
       <BottomNavigation value={currentSelection()} onChange={handleSelection} showLabels>
+        {rentalHome && (
+          <BottomNavigationAction label={t('rentalToday')} icon={<DashboardIcon />} value="today" />
+        )}
         <BottomNavigationAction
           label={t('mapTitle')}
           icon={

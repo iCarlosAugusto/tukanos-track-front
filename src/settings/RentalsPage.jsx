@@ -1,7 +1,7 @@
 import { useCan } from '../common/util/employee';
 import { useCallback, useReducer, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import {
   Box,
@@ -9,8 +9,6 @@ import {
   LinearProgress,
   List,
   ListItemButton,
-  Tab,
-  Tabs,
   Table,
   TableRow,
   TableCell,
@@ -29,7 +27,6 @@ import TableShimmer from '../common/components/TableShimmer';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import { formatTime } from '../common/util/formatter';
 import { formatMoney } from '../common/util/money';
-import RentalDashboardView from './components/RentalDashboardView';
 import { rentalPath, useMobile } from './components/DashboardParts';
 import { fill, tabular } from './components/RentalStatementView';
 
@@ -333,33 +330,14 @@ const RentalList = ({ devices }) => {
   );
 };
 
-// The dashboard by default; the tab is kept in the address so that going back from a rental
-// returns to the same tab.
+// Tukanos: the dashboard moved to the Today page (/today); this page is the list of rentals.
 const RentalsPage = () => {
   const create = useCan('rentals.create');
-  const t = useTranslation();
   const devices = useSelector((state) => state.devices.items);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const finance = useCan('finance.view');
-  const tab = !finance || searchParams.get('tab') === 'list' ? 'list' : 'dashboard';
 
   return (
     <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'rentalTitle']}>
-      <Tabs
-        value={tab}
-        onChange={(_, value) =>
-          setSearchParams(value === 'list' ? { tab: value } : {}, { replace: true })
-        }
-        sx={{ px: 2, borderBottom: 1, borderColor: 'divider' }}
-      >
-        {finance && <Tab value="dashboard" label={t('rentalDashboard')} />}
-        <Tab value="list" label={t('rentalList')} />
-      </Tabs>
-      {tab === 'dashboard' ? (
-        <RentalDashboardView devices={devices} />
-      ) : (
-        <RentalList devices={devices} />
-      )}
+      <RentalList devices={devices} />
       {create && <AddFab editPath="/settings/rental" />}
     </PageLayout>
   );

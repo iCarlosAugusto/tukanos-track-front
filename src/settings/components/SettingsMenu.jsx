@@ -17,6 +17,7 @@ import PaymentIcon from '@mui/icons-material/Payment';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import CalculateIcon from '@mui/icons-material/Calculate';
 import CarRentalIcon from '@mui/icons-material/CarRental';
+import DashboardIcon from '@mui/icons-material/SpaceDashboard';
 import PointOfSaleIcon from '@mui/icons-material/PointOfSale';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import GavelIcon from '@mui/icons-material/Gavel';
@@ -54,6 +55,35 @@ const SettingsMenu = () => {
   return (
     <>
       <List>
+        {!readonly && !features.disableDrivers && rentalAccount && (
+          <>
+            <MenuItem
+              title={t('rentalToday')}
+              link="/today"
+              icon={<DashboardIcon />}
+              selected={location.pathname === '/today'}
+            />
+            <MenuItem
+              title={t('rentalTitle')}
+              link="/settings/rentals"
+              icon={<CarRentalIcon />}
+              selected={location.pathname.startsWith('/settings/rental')}
+            />
+            <MenuItem
+              title={t('rentalCashier')}
+              link="/settings/cashier"
+              icon={<PointOfSaleIcon />}
+              selected={location.pathname.startsWith('/settings/cashier')}
+            />
+            <MenuItem
+              title={t('paymentAccount')}
+              link="/settings/payment"
+              icon={<AccountBalanceIcon />}
+              selected={location.pathname.startsWith('/settings/payment')}
+            />
+            <Divider />
+          </>
+        )}
         <MenuItem
           title={t('sharedPreferences')}
           link="/settings/preferences"
@@ -100,30 +130,6 @@ const SettingsMenu = () => {
                 link="/settings/drivers"
                 icon={<PersonIcon />}
                 selected={location.pathname.startsWith('/settings/driver')}
-              />
-            )}
-            {!features.disableDrivers && rentalAccount && (
-              <MenuItem
-                title={t('rentalTitle')}
-                link="/settings/rentals"
-                icon={<CarRentalIcon />}
-                selected={location.pathname.startsWith('/settings/rental')}
-              />
-            )}
-            {!features.disableDrivers && rentalAccount && (
-              <MenuItem
-                title={t('rentalCashier')}
-                link="/settings/cashier"
-                icon={<PointOfSaleIcon />}
-                selected={location.pathname.startsWith('/settings/cashier')}
-              />
-            )}
-            {!features.disableDrivers && rentalAccount && (
-              <MenuItem
-                title={t('paymentAccount')}
-                link="/settings/payment"
-                icon={<AccountBalanceIcon />}
-                selected={location.pathname.startsWith('/settings/payment')}
               />
             )}
             {!features.disableCalendars && (

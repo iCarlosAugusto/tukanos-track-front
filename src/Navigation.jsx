@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Outlet, Route, Routes, useSearchParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import MainPage from './main/MainPage';
@@ -11,6 +11,7 @@ import { generateLoginToken } from './common/components/NativeInterface';
 import { useLocalization } from './common/components/LocalizationProvider';
 import { useAdministrator } from './common/util/permissions';
 import fetchOrThrow from './common/util/fetchOrThrow';
+import { markRentalHomeStarted, rentalHomeStarted, useRentalHome } from './common/util/rentalHome';
 
 const CombinedReportPage = lazy(() => import('./reports/CombinedReportPage'));
 const PositionsReportPage = lazy(() => import('./reports/PositionsReportPage'));
@@ -35,6 +36,7 @@ const ChartReportPage = lazy(() => import('./reports/ChartReportPage'));
 const DriversPage = lazy(() => import('./settings/DriversPage'));
 const DriverPage = lazy(() => import('./settings/DriverPage'));
 const RentalsPage = lazy(() => import('./settings/RentalsPage'));
+const TodayPage = lazy(() => import('./settings/TodayPage'));
 const RentalPage = lazy(() => import('./settings/RentalPage'));
 const CashierPage = lazy(() => import('./settings/CashierPage'));
 const PaymentAccountPage = lazy(() => import('./settings/PaymentAccountPage'));
@@ -76,6 +78,21 @@ const AuditPage = lazy(() => import('./reports/AuditPage'));
 const AdminRoute = () => {
   const admin = useAdministrator();
   return admin ? <Outlet /> : <Navigate to="/" replace />;
+};
+
+const GoToday = () => {
+  useEffect(markRentalHomeStarted, []);
+  return <Navigate to="/today" replace />;
+};
+
+// Tukanos: once per browser session a rental company lands on the Today page; the map stays one
+// click away, also for it.
+const StartPage = () => {
+  const rentalHome = useRentalHome();
+  if (rentalHomeStarted() || rentalHome === false) {
+    return <MainPage />;
+  }
+  return rentalHome ? <GoToday /> : <Loader />;
 };
 
 const Navigation = () => {
@@ -142,7 +159,10 @@ const Navigation = () => {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/" element={<App />}>
-          <Route index element={<MainPage />} />
+          <Route index element={<StartPage />} />
+          <Route element={<RentalAccountRoute />}>
+            <Route path="today" element={<TodayPage />} />
+          </Route>
 
           <Route path="position/:id" element={<PositionPage />} />
           <Route path="network/:positionId" element={<NetworkPage />} />
