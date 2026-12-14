@@ -691,6 +691,9 @@
   "mapFirstStep3": "Wait for the first position: it shows up here by itself.",
   "mapFirstAction": "Register vehicle",
   "mapAddVehicle": "Add vehicle",
+  "mapRouteShow": "Show route",
+  "mapRouteHide": "Hide route",
+  "mapRouteNoHistory": "The vehicle has no recorded route yet.",
   "mapNoPosition": "No position yet",
   "mapOpenFreeMapDark": "OpenFreeMap Dark"
 }

@@ -14,8 +14,9 @@ import MainToolbar from './MainToolbar';
 import { useAttributePreference } from '../common/util/preferences';
 import useFeatures from '../common/util/useFeatures';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import { useDeviceReadonly } from '../common/util/permissions';
+import { useDeviceReadonly, useRestriction } from '../common/util/permissions';
 import FirstDeviceCard from './FirstDeviceCard';
+import useTrackingHistory from './useTrackingHistory';
 
 const RAIL_WIDTH = 72;
 
@@ -130,6 +131,10 @@ const MainPage = () => {
   const selectedPosition = filteredPositions.find(
     (position) => selectedDeviceId && position.deviceId === selectedDeviceId,
   );
+  const disableReports = useRestriction('disableReports');
+  const historyDeviceId =
+    selectedPosition && !disableReports && !features.disableStatusCard ? selectedDeviceId : null;
+  const routeHistory = useTrackingHistory(historyDeviceId);
 
   const [filteredDevices, setFilteredDevices] = useState([]);
 
@@ -179,7 +184,11 @@ const MainPage = () => {
     <div className={classes.root}>
       {desktop && (
         <Suspense fallback={null}>
-          <MainMap filteredPositions={filteredPositions} selectedPosition={selectedPosition} />
+          <MainMap
+            filteredPositions={filteredPositions}
+            selectedPosition={selectedPosition}
+            routeCoordinates={routeHistory.coordinates}
+          />
         </Suspense>
       )}
       <div className={classes.sidebar}>
@@ -223,6 +232,7 @@ const MainPage = () => {
                   filteredPositions={filteredPositions}
                   selectedPosition={selectedPosition}
                   onEventsClick={onEventsClick}
+                  routeCoordinates={routeHistory.coordinates}
                 />
               </Suspense>
             </div>
@@ -247,6 +257,7 @@ const MainPage = () => {
         <StatusCard
           deviceId={selectedDeviceId}
           position={selectedPosition}
+          routeHistory={historyDeviceId ? routeHistory : null}
           onClose={() => dispatch(devicesActions.selectId(null))}
           desktopPadding={`${
             (features.disableDeviceList ? 0 : parseInt(theme.dimensions.drawerWidthDesktop, 10)) +

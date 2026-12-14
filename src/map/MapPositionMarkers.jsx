@@ -7,6 +7,14 @@ import { mapIconKey } from './core/preloadImages';
 import { useAttributePreference } from '../common/util/preferences';
 import { fromMapCoordinates } from './core/mapUtil';
 
+const getMarkerIcon = (device, vehicleIcons) => {
+  const icon = mapIconKey(device.category);
+  if (icon !== 'default' || !vehicleIcons) {
+    return icon;
+  }
+  return /\b(moto|motocicleta|motorcycle)\b/i.test(device.name) ? 'motorcycle' : 'car';
+};
+
 const MapPositionMarkers = ({
   positions,
   onMapClick,
@@ -15,6 +23,7 @@ const MapPositionMarkers = ({
   selectedPosition,
   titleField,
   disabled,
+  vehicleIcons,
 }) => {
   const devices = useSelector((state) => state.devices.items);
   const selectedDeviceId = useSelector((state) => state.devices.selectedId);
@@ -60,7 +69,7 @@ const MapPositionMarkers = ({
       deviceId: position.deviceId,
       latitude: position.latitude,
       longitude: position.longitude,
-      image: `${mapIconKey(device.category)}-${color}`,
+      image: `${getMarkerIcon(device, vehicleIcons)}-${color}`,
       title: titles[titleField || 'name'],
       rotation: position.course,
       direction: showDirection,

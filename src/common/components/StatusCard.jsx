@@ -6,6 +6,7 @@ import {
   ButtonBase,
   Card,
   CardMedia,
+  CircularProgress,
   Divider,
   IconButton,
   Link,
@@ -20,6 +21,7 @@ import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import CloseIcon from '@mui/icons-material/Close';
 import RouteIcon from '@mui/icons-material/Route';
+import ReplayIcon from '@mui/icons-material/Replay';
 import SendIcon from '@mui/icons-material/Send';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
@@ -226,7 +228,7 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
   },
 }));
 
-const ActionButton = ({ icon, label, onClick, disabled, wide, primary }) => {
+const ActionButton = ({ icon, label, onClick, disabled, wide, primary, busy }) => {
   const { classes, cx } = useStyles({ desktopPadding: 0 });
   return (
     <ButtonBase
@@ -237,6 +239,7 @@ const ActionButton = ({ icon, label, onClick, disabled, wide, primary }) => {
       )}
       onClick={onClick}
       disabled={disabled}
+      aria-busy={busy}
     >
       {icon}
       <span className={classes.actionLabel}>{label}</span>
@@ -249,6 +252,7 @@ const StatusCard = ({
   deviceId,
   position,
   onClose,
+  routeHistory,
   disableActions,
   desktopPadding = 0,
   wide = false,
@@ -440,11 +444,39 @@ const StatusCard = ({
               <div className={wide ? classes.wideActions : classes.actions}>
                 {!disableActions && (
                   <>
+                    {routeHistory && (
+                      <ActionButton
+                        icon={
+                          routeHistory.loading ? (
+                            <CircularProgress size={20} color="inherit" />
+                          ) : (
+                            <RouteIcon fontSize="small" />
+                          )
+                        }
+                        label={
+                          routeHistory.coordinates
+                            ? t('mapRouteHide')
+                            : routeHistory.loading
+                              ? t('sharedLoading')
+                              : t('mapRouteShow')
+                        }
+                        wide={wide}
+                        primary
+                        busy={routeHistory.loading}
+                        onClick={routeHistory.toggle}
+                      />
+                    )}
                     <ActionButton
-                      icon={<RouteIcon fontSize="small" />}
-                      label={t('statusCardRoute')}
+                      icon={
+                        routeHistory ? (
+                          <ReplayIcon fontSize="small" />
+                        ) : (
+                          <RouteIcon fontSize="small" />
+                        )
+                      }
+                      label={routeHistory ? t('reportReplay') : t('statusCardRoute')}
                       wide={wide}
-                      primary
+                      primary={!routeHistory}
                       onClick={() => navigate(`/replay?deviceId=${deviceId}`)}
                       disabled={!position}
                     />

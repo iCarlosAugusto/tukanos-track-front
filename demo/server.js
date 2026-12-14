@@ -61,6 +61,31 @@ export const demoServer = (server) => {
         data = [];
         break;
       default:
+        if (/^\/api\/positions\/history\/\d+$/.test(url.pathname)) {
+          const deviceId = url.pathname.split('/').at(-1);
+          if (!fleet.devices.some((device) => device.id === Number(deviceId))) {
+            response.writeHead(404).end('Device not found.');
+            return;
+          }
+          const params = new URLSearchParams({
+            deviceId,
+            from: new Date(0).toISOString(),
+            to: new Date().toISOString(),
+          });
+          const beforeId = Number(url.searchParams.get('beforeId') ?? Infinity);
+          const points = fleet
+            .query(params)
+            .filter(({ id }) => id < beforeId)
+            .reverse()
+            .map(({ id, fixTime, latitude, longitude }) => ({
+              id,
+              fixTime: Date.parse(fixTime),
+              latitude,
+              longitude,
+            }));
+          data = { points, nextBeforeId: null };
+          break;
+        }
         if (/^\/api\/events\/\d+$/.test(url.pathname)) {
           const id = Number(url.pathname.split('/').at(-1));
           const type = eventTypes[id % 10];

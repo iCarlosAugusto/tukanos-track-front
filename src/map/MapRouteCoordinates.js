@@ -5,7 +5,7 @@ import useMapLayer from './core/useMapLayer';
 import { findFonts, toMapCoordinates } from './core/mapUtil';
 import { useAttributePreference } from '../common/util/preferences';
 
-const MapRouteCoordinates = ({ name, coordinates, deviceId }) => {
+const MapRouteCoordinates = ({ name = '', coordinates, deviceId, color }) => {
   const theme = useTheme();
 
   const reportColor = useSelector((state) => {
@@ -52,22 +52,25 @@ const MapRouteCoordinates = ({ name, coordinates, deviceId }) => {
       },
     ],
     layersDeps: [],
-    data: {
-      type: 'Feature',
-      geometry: {
-        type: 'LineString',
-        coordinates: coordinates.map(([longitude, latitude]) =>
-          toMapCoordinates(longitude, latitude),
-        ),
-      },
-      properties: {
-        name,
-        color: reportColor,
-        width: mapLineWidth,
-        opacity: mapLineOpacity,
-      },
-    },
-    dataDeps: [coordinates, reportColor, mapLineWidth, mapLineOpacity, name],
+    data:
+      coordinates.length > 1
+        ? {
+            type: 'Feature',
+            geometry: {
+              type: 'LineString',
+              coordinates: coordinates.map(([longitude, latitude]) =>
+                toMapCoordinates(longitude, latitude),
+              ),
+            },
+            properties: {
+              name,
+              color: color ?? reportColor,
+              width: mapLineWidth,
+              opacity: mapLineOpacity,
+            },
+          }
+        : { type: 'FeatureCollection', features: [] },
+    dataDeps: [coordinates, color, reportColor, mapLineWidth, mapLineOpacity, name],
   });
 
   return null;

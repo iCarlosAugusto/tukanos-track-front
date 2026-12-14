@@ -691,6 +691,9 @@
   "mapFirstStep3": "Espere a primeira posição: ela aparece aqui sozinha.",
   "mapFirstAction": "Cadastrar veículo",
   "mapAddVehicle": "Adicionar veículo",
+  "mapRouteShow": "Ver trajeto",
+  "mapRouteHide": "Ocultar trajeto",
+  "mapRouteNoHistory": "O veículo ainda não tem um trajeto registrado.",
   "mapNoPosition": "Sem posição ainda",
   "mapOpenFreeMapDark": "OpenFreeMap escuro"
 }
