@@ -11,7 +11,7 @@ const TodayPage = () => {
   useEffect(markRentalHomeStarted, []);
 
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['rentalToday']}>
+    <PageLayout header={false} menu={<SettingsMenu />} breadcrumbs={['rentalToday']}>
       <RentalDashboardView devices={devices} />
     </PageLayout>
   );

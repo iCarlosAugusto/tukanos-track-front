@@ -638,7 +638,11 @@ const CommandDevicePage = () => {
   }
 
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'deviceCommand']}>
+    <PageLayout
+      header={false}
+      menu={<SettingsMenu />}
+      breadcrumbs={['settingsTitle', 'deviceCommand']}
+    >
       <Container maxWidth="sm" className={classes.container}>
         <Paper variant="outlined" className={classes.summary}>
           <Typography variant="h6" component="h1" sx={{ lineHeight: 1.3 }}>

@@ -15,9 +15,10 @@ import { makeStyles } from 'tss-react/mui';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import MenuIcon from '@mui/icons-material/Menu';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { useTranslation } from './LocalizationProvider';
-import BackIcon from './BackIcon';
+import BrandMark from './BrandMark';
+import { PageActionsContext } from './PageActions';
 
 const useStyles = makeStyles()((theme, { miniVariant }) => ({
   root: {
@@ -28,7 +29,7 @@ const useStyles = makeStyles()((theme, { miniVariant }) => ({
     },
   },
   desktopDrawer: {
-    width: miniVariant ? theme.spacing(7) : theme.dimensions.drawerWidthDesktop,
+    width: miniVariant ? theme.spacing(9) : theme.dimensions.navWidthDesktop,
     overflowX: 'hidden',
     transition: theme.transitions.create('width', {
       easing: theme.transitions.easing.sharp,
@@ -65,7 +66,64 @@ const useStyles = makeStyles()((theme, { miniVariant }) => ({
     flexDirection: 'column',
     overflowY: 'auto',
   },
+  brand: {
+    display: 'flex',
+    alignItems: 'center',
+    minHeight: 44,
+    textDecoration: 'none',
+  },
+  header: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: theme.spacing(2),
+    padding: theme.spacing(3, 2, 1),
+  },
+  eyebrow: {
+    fontFamily: theme.typography.fontFamilyMono,
+    fontSize: 12,
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase',
+    color: theme.palette.primary.main,
+  },
+  title: {
+    textTransform: 'uppercase',
+    lineHeight: 1,
+    marginTop: theme.spacing(0.75),
+  },
+  actions: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: theme.spacing(1.25),
+    '&:empty': {
+      display: 'none',
+    },
+  },
 }));
+
+// Tukanos: header of the screen kit. The parent sections go above the title, in mono.
+const PageHeader = ({ breadcrumbs, setActionsNode }) => {
+  const { classes } = useStyles({});
+  const t = useTranslation();
+  const parents = breadcrumbs.slice(0, -1);
+  return (
+    <div className={classes.header}>
+      <div>
+        {parents.length > 0 && (
+          <Typography className={classes.eyebrow}>
+            {`— ${parents.map((it) => t(it)).join(' · ')}`}
+          </Typography>
+        )}
+        <Typography variant="h3" component="h1" className={classes.title}>
+          {t(breadcrumbs[breadcrumbs.length - 1])}
+        </Typography>
+      </div>
+      <div className={classes.actions} ref={setActionsNode} />
+    </div>
+  );
+};
 
 const PageTitle = ({ breadcrumbs }) => {
   const theme = useTheme();
@@ -94,17 +152,17 @@ const PageTitle = ({ breadcrumbs }) => {
   );
 };
 
-const PageLayout = ({ menu, breadcrumbs, children }) => {
+const PageLayout = ({ menu, breadcrumbs, children, header = true }) => {
   const [miniVariant, setMiniVariant] = useState(false);
   const { classes } = useStyles({ miniVariant });
   const theme = useTheme();
-  const navigate = useNavigate();
 
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
 
   const [searchParams] = useSearchParams();
 
   const [openDrawer, setOpenDrawer] = useState(!desktop && searchParams.has('menu'));
+  const [actionsNode, setActionsNode] = useState(null);
 
   if (useEmployee()) return <div style={{ height: '100%', overflow: 'auto' }}>{children}</div>;
   const toggleDrawer = () => setMiniVariant(!miniVariant);
@@ -119,17 +177,9 @@ const PageLayout = ({ menu, breadcrumbs, children }) => {
         >
           <Toolbar>
             {!miniVariant && (
-              <>
-                <IconButton
-                  color="inherit"
-                  edge="start"
-                  sx={{ mr: 2 }}
-                  onClick={() => navigate('/')}
-                >
-                  <BackIcon />
-                </IconButton>
-                <PageTitle breadcrumbs={breadcrumbs} />
-              </>
+              <RouterLink to="/" className={classes.brand}>
+                <BrandMark />
+              </RouterLink>
             )}
             <IconButton
               color="inherit"
@@ -172,7 +222,14 @@ const PageLayout = ({ menu, breadcrumbs, children }) => {
           </Toolbar>
         </AppBar>
       )}
-      <div className={classes.content}>{children}</div>
+      <div className={classes.content}>
+        {desktop && header && (
+          <PageHeader breadcrumbs={breadcrumbs} setActionsNode={setActionsNode} />
+        )}
+        <PageActionsContext value={desktop && header ? actionsNode : null}>
+          {children}
+        </PageActionsContext>
+      </div>
     </div>
   );
 };

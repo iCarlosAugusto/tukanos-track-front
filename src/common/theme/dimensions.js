@@ -3,6 +3,7 @@ export default {
   sidebarWidthTablet: '52px',
   drawerWidthDesktop: '360px',
   drawerWidthTablet: '320px',
+  navWidthDesktop: '248px',
   drawerHeightPhone: '250px',
   filterFormWidth: '160px',
   eventsDrawerWidth: '320px',

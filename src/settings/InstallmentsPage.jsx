@@ -291,7 +291,7 @@ const InstallmentsPage = () => {
       .replace('{code}', charge?.paymentCode || '');
 
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['rentalInstallments']}>
+    <PageLayout header={false} menu={<SettingsMenu />} breadcrumbs={['rentalInstallments']}>
       <Box sx={{ width: '100%', maxWidth: 1360, mx: 'auto', px: { xs: 1.5, sm: 3 }, py: 3 }}>
         <Box
           sx={{

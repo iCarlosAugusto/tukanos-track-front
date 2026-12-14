@@ -1,4 +1,6 @@
-import { Divider, List } from '@mui/material';
+import { List, ListSubheader } from '@mui/material';
+import MapIcon from '@mui/icons-material/Map';
+import SettingsIcon from '@mui/icons-material/Settings';
 import StarIcon from '@mui/icons-material/Star';
 import TimelineIcon from '@mui/icons-material/Timeline';
 import PauseCircleFilledIcon from '@mui/icons-material/PauseCircleFilled';
@@ -48,6 +50,7 @@ const ReportsMenu = () => {
   return (
     <>
       <List>
+        <ListSubheader>{t('reportTitle')}</ListSubheader>
         <MenuItem
           title={t('reportCombined')}
           link={buildLink('/reports/combined')}
@@ -97,9 +100,6 @@ const ReportsMenu = () => {
           icon={<TimelineIcon />}
           selected={location.pathname === '/reports/route'}
         />
-      </List>
-      <Divider />
-      <List>
         <MenuItem
           title={t('sharedLogs')}
           link="/reports/logs"
@@ -132,6 +132,9 @@ const ReportsMenu = () => {
             selected={location.pathname === '/reports/audit'}
           />
         )}
+        <ListSubheader>{t('menuMore')}</ListSubheader>
+        <MenuItem title={t('mapTitle')} link="/" icon={<MapIcon />} />
+        <MenuItem title={t('settingsTitle')} link="/settings/preferences" icon={<SettingsIcon />} />
       </List>
     </>
   );

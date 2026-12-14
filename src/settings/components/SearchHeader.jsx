@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { TextField } from '@mui/material';
+import { InputAdornment, TextField } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
 import { makeStyles } from 'tss-react/mui';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 
@@ -10,7 +11,9 @@ const useStyles = makeStyles()((theme) => ({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'stretch',
-    padding: theme.spacing(3, 2, 2),
+    padding: theme.spacing(1, 2, 2),
+    maxWidth: 520,
+    boxSizing: 'border-box',
   },
 }));
 
@@ -31,6 +34,15 @@ const SearchHeader = ({ keyword, setKeyword }) => {
       <TextField
         variant="outlined"
         placeholder={t('sharedSearch')}
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon fontSize="small" />
+              </InputAdornment>
+            ),
+          },
+        }}
         value={input}
         onChange={(e) => setInput(e.target.value)}
       />

@@ -259,7 +259,7 @@
   "rentalOpenEndedHelp": "Renova todo mês até a devolução. Na devolução, o último mês é cobrado proporcional aos dias.",
   "rentalOpenEndedHelpWeekly": "Renova toda semana até a devolução. Na devolução, a última semana é cobrada proporcional aos dias.",
   "rentalEndOpen": "Indeterminado",
-  "rentalInstallments": "Mensalidades",
+  "rentalInstallments": "Parcelas",
   "rentalInstallment": "Mensalidade",
   "rentalInstallmentsWeekly": "Semanas",
   "rentalInstallmentWeekly": "Semana",
@@ -637,7 +637,6 @@
   "rentalTodayNoPosition": "Nenhuma moto da frota com posição ainda.",
   "rentalTodayCashier": "Caixa do mês",
   "rentalTodayOpenCashier": "Ver caixa",
-  "rentalInstallments": "Parcelas",
   "rentalInstallmentsEyebrow": "Pix com baixa automática",
   "rentalInstallmentsSubtitle": "Parcelas a receber dos contratos e cobrança por Pix no WhatsApp.",
   "rentalInstallmentsNoPermission": "Sua conta não tem permissão para visualizar parcelas (finance.view).",
@@ -669,5 +668,12 @@
   "rentalInstallmentsStillPending": "Pagamento ainda pendente no provedor.",
   "rentalInstallmentsPaidToast": "{name} pagou {amount}. Parcela baixada e caixa atualizado.",
   "rentalInstallmentsPixError": "Não foi possível gerar a cobrança Pix.",
-  "rentalInstallmentsWhatsappTemplate": "Olá {name}, segue o Pix da parcela da {vehicle} (vencimento {due}) no valor de {amount}.\n\nPix Copia e Cola:\n{code}\n\nAssim que pagar, a baixa é automática."
+  "rentalInstallmentsWhatsappTemplate": "Olá {name}, segue o Pix da parcela da {vehicle} (vencimento {due}) no valor de {amount}.\n\nPix Copia e Cola:\n{code}\n\nAssim que pagar, a baixa é automática.",
+  "menuRental": "Locação",
+  "menuFleet": "Frota",
+  "menuAccount": "Conta",
+  "menuAdmin": "Administração",
+  "menuMore": "Mais",
+  "loginTagline": "Sua frota e seus contratos num lugar só",
+  "loginEyebrow": "Rastreamento e locação"
 }

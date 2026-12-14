@@ -377,7 +377,7 @@ const RentalHeader = ({ item, reloadKey, onAction }) => {
     <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }} component="header">
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="h6" component="h1" sx={{ fontWeight: 600, lineHeight: 1.3 }} noWrap>
+          <Typography variant="h6" component="h2" sx={{ fontWeight: 600, lineHeight: 1.3 }} noWrap>
             {driver?.name || t('rentalRenter')}
           </Typography>
           <Typography

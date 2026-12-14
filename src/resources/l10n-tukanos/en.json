@@ -637,7 +637,6 @@
   "rentalTodayNoPosition": "No fleet vehicle has a position yet.",
   "rentalTodayCashier": "Cash this month",
   "rentalTodayOpenCashier": "Open cash flow",
-  "rentalInstallments": "Installments",
   "rentalInstallmentsEyebrow": "Pix with automatic settlement",
   "rentalInstallmentsSubtitle": "Open rental installments and Pix collection via WhatsApp.",
   "rentalInstallmentsNoPermission": "Your account does not have permission to view installments (finance.view).",
@@ -669,5 +668,12 @@
   "rentalInstallmentsStillPending": "Payment is still pending at the gateway.",
   "rentalInstallmentsPaidToast": "{name} paid {amount}. Installment settled and cash flow updated.",
   "rentalInstallmentsPixError": "Could not create Pix charge.",
-  "rentalInstallmentsWhatsappTemplate": "Hi {name}, here is the Pix for {vehicle} (due {due}) in the amount of {amount}.\n\nPix Copy & Paste:\n{code}\n\nOnce paid, it settles automatically."
+  "rentalInstallmentsWhatsappTemplate": "Hi {name}, here is the Pix for {vehicle} (due {due}) in the amount of {amount}.\n\nPix Copy & Paste:\n{code}\n\nOnce paid, it settles automatically.",
+  "menuRental": "Rental",
+  "menuFleet": "Fleet",
+  "menuAccount": "Account",
+  "menuAdmin": "Administration",
+  "menuMore": "More",
+  "loginTagline": "Your fleet and your contracts in one place",
+  "loginEyebrow": "Tracking and rental"
 }

@@ -1,4 +1,6 @@
-import { Divider, List } from '@mui/material';
+import { List, ListSubheader } from '@mui/material';
+import MapIcon from '@mui/icons-material/Map';
+import AssessmentIcon from '@mui/icons-material/Assessment';
 import MailOutlinedIcon from '@mui/icons-material/MailOutlined';
 import TuneIcon from '@mui/icons-material/Tune';
 import DrawIcon from '@mui/icons-material/Draw';
@@ -60,6 +62,7 @@ const SettingsMenu = () => {
       <List>
         {!readonly && !features.disableDrivers && rentalAccount && (
           <>
+            <ListSubheader>{t('menuRental')}</ListSubheader>
             <MenuItem
               title={t('rentalToday')}
               link="/today"
@@ -92,29 +95,18 @@ const SettingsMenu = () => {
               icon={<AccountBalanceIcon />}
               selected={location.pathname.startsWith('/settings/payment')}
             />
-            <Divider />
           </>
         )}
+        <ListSubheader>{t('menuFleet')}</ListSubheader>
+        <MenuItem title={t('mapTitle')} link="/" icon={<MapIcon />} selected={false} />
         <MenuItem
-          title={t('sharedPreferences')}
-          link="/settings/preferences"
-          icon={<TuneIcon />}
-          selected={location.pathname === '/settings/preferences'}
+          title={t('reportTitle')}
+          link="/reports/combined"
+          icon={<AssessmentIcon />}
+          selected={false}
         />
         {!readonly && (
           <>
-            <MenuItem
-              title={t('sharedNotifications')}
-              link="/settings/notifications"
-              icon={<NotificationsIcon />}
-              selected={location.pathname.startsWith('/settings/notification')}
-            />
-            <MenuItem
-              title={t('settingsUser')}
-              link={`/settings/user/${userId}`}
-              icon={<PersonIcon />}
-              selected={location.pathname === `/settings/user/${userId}`}
-            />
             <MenuItem
               title={t('deviceTitle')}
               link="/settings/devices"
@@ -177,6 +169,29 @@ const SettingsMenu = () => {
             )}
           </>
         )}
+        <ListSubheader>{t('menuAccount')}</ListSubheader>
+        <MenuItem
+          title={t('sharedPreferences')}
+          link="/settings/preferences"
+          icon={<TuneIcon />}
+          selected={location.pathname === '/settings/preferences'}
+        />
+        {!readonly && (
+          <>
+            <MenuItem
+              title={t('sharedNotifications')}
+              link="/settings/notifications"
+              icon={<NotificationsIcon />}
+              selected={location.pathname.startsWith('/settings/notification')}
+            />
+            <MenuItem
+              title={t('settingsUser')}
+              link={`/settings/user/${userId}`}
+              icon={<PersonIcon />}
+              selected={location.pathname === `/settings/user/${userId}`}
+            />
+          </>
+        )}
         {/* The store apps cannot point to a payment page outside the store (App Store 3.1.1). */}
         {billingLink && !nativeEnvironment && (
           <MenuItem title={t('userBilling')} link={billingLink} icon={<PaymentIcon />} />
@@ -201,8 +216,8 @@ const SettingsMenu = () => {
       </List>
       {manager && (
         <>
-          <Divider />
           <List>
+            <ListSubheader>{t('menuAdmin')}</ListSubheader>
             {admin && (
               <MenuItem
                 title={t('j16Invite')}

@@ -7,6 +7,7 @@ import components from './components';
 // Tukanos: the fonts of www.tukanos.tech, loaded in index.html. Titles use the condensed face.
 const bodyFont = 'Saira,Roboto,Segoe UI,Helvetica Neue,Arial,sans-serif';
 const titleFont = '"Saira Condensed",Saira,Roboto,Arial,sans-serif';
+const monoFont = '"Spline Sans Mono",ui-monospace,monospace';
 const title = { fontFamily: titleFont, fontWeight: 700, letterSpacing: '0.01em' };
 
 export default (server, darkMode, direction) =>
@@ -15,6 +16,7 @@ export default (server, darkMode, direction) =>
       createTheme({
         typography: {
           fontFamily: bodyFont,
+          fontFamilyMono: monoFont,
           h1: title,
           h2: title,
           h3: title,
