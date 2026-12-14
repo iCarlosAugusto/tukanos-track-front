@@ -1,3 +1,4 @@
+import { useEmployee } from '../util/employee';
 import { useState } from 'react';
 import {
   AppBar,
@@ -105,6 +106,7 @@ const PageLayout = ({ menu, breadcrumbs, children }) => {
 
   const [openDrawer, setOpenDrawer] = useState(!desktop && searchParams.has('menu'));
 
+  if (useEmployee()) return <div style={{ height: '100%', overflow: 'auto' }}>{children}</div>;
   const toggleDrawer = () => setMiniVariant(!miniVariant);
 
   return (

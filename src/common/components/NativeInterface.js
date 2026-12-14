@@ -64,7 +64,7 @@ const NativeInterface = () => {
 
   useAsyncTask(
     async ({ signal }) => {
-      if (user && notificationToken) {
+      if (user && !user.companyId && notificationToken) {
         window.localStorage.setItem('notificationToken', notificationToken);
 
         let tokens = user.attributes.notificationTokens?.split(',') || [];

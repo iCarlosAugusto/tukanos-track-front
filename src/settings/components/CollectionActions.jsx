@@ -1,3 +1,4 @@
+import { useCan } from '../../common/util/employee';
 import { useState } from 'react';
 import { IconButton, Menu, MenuItem, useMediaQuery, useTheme } from '@mui/material';
 import Tooltip from '@mui/material/Tooltip';
@@ -16,6 +17,8 @@ const useStyles = makeStyles()(() => ({
 }));
 
 const CollectionActions = ({ itemId, editPath, endpoint, onReload, customActions, readonly }) => {
+  const canEdit = useCan(endpoint + '.edit');
+  const canDelete = useCan(endpoint + '.delete');
   const theme = useTheme();
   const { classes } = useStyles();
   const navigate = useNavigate();
@@ -48,6 +51,8 @@ const CollectionActions = ({ itemId, editPath, endpoint, onReload, customActions
     }
   };
 
+  if ((!customActions || !customActions.length) && (readonly || (!canEdit && !canDelete)))
+    return null;
   return (
     <>
       {phone ? (
@@ -64,8 +69,8 @@ const CollectionActions = ({ itemId, editPath, endpoint, onReload, customActions
               ))}
             {!readonly && (
               <>
-                {editPath && <MenuItem onClick={handleEdit}>{t('sharedEdit')}</MenuItem>}
-                <MenuItem onClick={handleRemove}>{t('sharedRemove')}</MenuItem>
+                {canEdit && editPath && <MenuItem onClick={handleEdit}>{t('sharedEdit')}</MenuItem>}
+                {canDelete && <MenuItem onClick={handleRemove}>{t('sharedRemove')}</MenuItem>}
               </>
             )}
           </Menu>
@@ -82,18 +87,20 @@ const CollectionActions = ({ itemId, editPath, endpoint, onReload, customActions
             ))}
           {!readonly && (
             <>
-              {editPath && (
+              {canEdit && editPath && (
                 <Tooltip title={t('sharedEdit')}>
                   <IconButton size="small" onClick={handleEdit}>
                     <EditIcon fontSize="small" />
                   </IconButton>
                 </Tooltip>
               )}
-              <Tooltip title={t('sharedRemove')}>
-                <IconButton size="small" onClick={handleRemove}>
-                  <DeleteIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
+              {canDelete && (
+                <Tooltip title={t('sharedRemove')}>
+                  <IconButton size="small" onClick={handleRemove}>
+                    <DeleteIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              )}
             </>
           )}
         </div>

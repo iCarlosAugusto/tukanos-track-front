@@ -1,3 +1,4 @@
+import { useCan, useEmployee } from '../common/util/employee';
 import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
@@ -331,13 +332,17 @@ const RentalHeader = ({ item, reloadKey, onAction }) => {
     back = { time: t('rentalOpenEnded'), note: billing.renews && t(billing.renews) };
   }
 
-  const routeLink = item.checkoutTime
-    ? `/replay?${new URLSearchParams({
-        deviceId: item.deviceId,
-        from: item.checkoutTime,
-        to: item.returnTime || now.toISOString(),
-      }).toString()}`
-    : null;
+  const canEdit = useCan('rentals.edit');
+  const finance = useCan('finance.view');
+  const employee = useEmployee();
+  const routeLink =
+    !employee && item.checkoutTime
+      ? `/replay?${new URLSearchParams({
+          deviceId: item.deviceId,
+          from: item.checkoutTime,
+          to: item.returnTime || now.toISOString(),
+        }).toString()}`
+      : null;
 
   const route = routeLink && (
     <Button component={RouterLink} to={routeLink} startIcon={<RouteOutlinedIcon />}>
@@ -406,11 +411,13 @@ const RentalHeader = ({ item, reloadKey, onAction }) => {
         />
       </Box>
 
-      {item.checkoutTime && <RentalUsage rental={item} reloadKey={reloadKey} />}
+      {finance && item.checkoutTime && <RentalUsage rental={item} reloadKey={reloadKey} />}
 
-      {actions && <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2.5 }}>{actions}</Box>}
+      {canEdit && actions && (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2.5 }}>{actions}</Box>
+      )}
 
-      {item.status === 'active' && (
+      {!employee && item.status === 'active' && (
         <>
           <Divider sx={{ my: 2 }} />
           <EngineLockControl deviceId={item.deviceId} position={position} />
@@ -507,7 +514,8 @@ const ContractFields = ({ item, setItem }) => {
     Object.values(state.drivers.items).find((it) => it.id === item.driverId),
   );
 
-  const editable = isOpen(item);
+  const canEdit = useCan('rentals.edit');
+  const editable = isOpen(item) && (!item.id || canEdit);
   const targetsLocked = !editable || item.status === 'active';
   const billing = billingOf(item);
   const limited = item.allowanceType && item.allowanceType !== 'unlimited';
@@ -700,6 +708,8 @@ const actionKeys = {
 };
 
 const RentalPage = () => {
+  const finance = useCan('finance.view');
+  const canEdit = useCan('rentals.edit');
   const { t, perPeriod, deposit, allowance } = useTermTexts();
 
   const [item, setItem] = useState();
@@ -730,6 +740,7 @@ const RentalPage = () => {
 
   const validate = () =>
     item &&
+    (!item.id || canEdit) &&
     isOpen(item) &&
     item.deviceId &&
     item.driverId &&
@@ -779,11 +790,13 @@ const RentalPage = () => {
       {item?.id && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           <RentalHeader item={item} reloadKey={summaryKey} onAction={askAction} />
-          <RentalStatementView
-            rental={item}
-            reloadKey={summaryKey}
-            onChanged={() => setSummaryKey((key) => key + 1)}
-          />
+          {finance && (
+            <RentalStatementView
+              rental={item}
+              reloadKey={summaryKey}
+              onChanged={() => setSummaryKey((key) => key + 1)}
+            />
+          )}
           <Accordion
             variant="outlined"
             disableGutters

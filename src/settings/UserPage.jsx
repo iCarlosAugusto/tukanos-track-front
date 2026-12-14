@@ -1,3 +1,4 @@
+import EmployeeAccess from './components/EmployeeAccess';
 import { useState } from 'react';
 import dayjs from 'dayjs';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -93,6 +94,11 @@ const UserPage = () => {
   // token, so an empty token field keeps the stored one.
   const nexIrisOn = item?.nexIrisUrl != null;
 
+  const employee =
+    !admin &&
+    manager &&
+    currentUser.accountType === 'rental' &&
+    (!item?.id || item.companyId === currentUser.id);
   const validate = () =>
     item &&
     item.name &&
@@ -163,6 +169,7 @@ const UserPage = () => {
               )}
             </AccordionDetails>
           </Accordion>
+          {employee && <EmployeeAccess item={item} setItem={setItem} />}
           <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Typography variant="subtitle1">{t('sharedPreferences')}</Typography>

@@ -1,3 +1,4 @@
+import { useCan } from '../common/util/employee';
 import { useCallback, useReducer, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
@@ -122,6 +123,7 @@ const periodText = (item, t) =>
 
 const RentalList = ({ devices }) => {
   const t = useTranslation();
+  const finance = useCan('finance.view');
   const navigate = useNavigate();
   const mobile = useMobile();
 
@@ -148,7 +150,7 @@ const RentalList = ({ devices }) => {
       const data = await response.json();
       setItems((previous) => (offset ? [...previous, ...data] : data));
       setHasMore(data.length >= pageSize);
-      if (data.length > 0) {
+      if (finance && data.length > 0) {
         const ids = new URLSearchParams(data.map((item) => ['id', item.id]));
         const paymentsResponse = await fetchOrThrow(`api/rentals/payments?${ids.toString()}`, {
           signal,
@@ -160,7 +162,7 @@ const RentalList = ({ devices }) => {
         }));
       }
     },
-    [status],
+    [status, finance],
   );
 
   const sentinelRef = useScrollToLoad(() => loadItems(items.length));
@@ -233,8 +235,8 @@ const RentalList = ({ devices }) => {
                 }}
               >
                 <RentalStatusChip rental={item} />
-                <RentalPaymentChip rental={item} payment={payments[item.id]} />
-                <BalanceText payment={payments[item.id]} />
+                {finance && <RentalPaymentChip rental={item} payment={payments[item.id]} />}
+                {finance && <BalanceText payment={payments[item.id]} />}
               </Box>
             </ListItemButton>
           ))}
@@ -257,7 +259,7 @@ const RentalList = ({ devices }) => {
               <TableCell>{t('rentalVehicle')}</TableCell>
               <TableCell>{t('rentalListPeriod')}</TableCell>
               <TableCell>{t('rentalStatus')}</TableCell>
-              <TableCell>{t('rentalPayment')}</TableCell>
+              {finance && <TableCell>{t('rentalPayment')}</TableCell>}
               <TableCell sx={{ width: '1%' }} />
             </TableRow>
           </TableHead>
@@ -295,10 +297,12 @@ const RentalList = ({ devices }) => {
                 <TableCell>
                   <RentalStatusChip rental={item} />
                 </TableCell>
-                <TableCell>
-                  <RentalPaymentChip rental={item} payment={payments[item.id]} />
-                  <BalanceText payment={payments[item.id]} />
-                </TableCell>
+                {finance && (
+                  <TableCell>
+                    <RentalPaymentChip rental={item} payment={payments[item.id]} />
+                    <BalanceText payment={payments[item.id]} />
+                  </TableCell>
+                )}
                 {/* The menu and its dialogs must not open the rental too. */}
                 <TableCell padding="none" onClick={(event) => event.stopPropagation()}>
                   <CollectionActions
@@ -332,10 +336,12 @@ const RentalList = ({ devices }) => {
 // The dashboard by default; the tab is kept in the address so that going back from a rental
 // returns to the same tab.
 const RentalsPage = () => {
+  const create = useCan('rentals.create');
   const t = useTranslation();
   const devices = useSelector((state) => state.devices.items);
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get('tab') === 'list' ? 'list' : 'dashboard';
+  const finance = useCan('finance.view');
+  const tab = !finance || searchParams.get('tab') === 'list' ? 'list' : 'dashboard';
 
   return (
     <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'rentalTitle']}>
@@ -346,7 +352,7 @@ const RentalsPage = () => {
         }
         sx={{ px: 2, borderBottom: 1, borderColor: 'divider' }}
       >
-        <Tab value="dashboard" label={t('rentalDashboard')} />
+        {finance && <Tab value="dashboard" label={t('rentalDashboard')} />}
         <Tab value="list" label={t('rentalList')} />
       </Tabs>
       {tab === 'dashboard' ? (
@@ -354,7 +360,7 @@ const RentalsPage = () => {
       ) : (
         <RentalList devices={devices} />
       )}
-      <AddFab editPath="/settings/rental" />
+      {create && <AddFab editPath="/settings/rental" />}
     </PageLayout>
   );
 };

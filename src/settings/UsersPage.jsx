@@ -109,7 +109,15 @@ const UsersPage = () => {
                 <TableCell>{formatBoolean(item.disabled, t)}</TableCell>
                 <TableCell>{formatTime(item.expirationTime, 'date')}</TableCell>
                 <TableCell>
-                  <UserDevicesValue userId={item.id} />
+                  {item.companyId ? (
+                    t(
+                      { all: 'employeeAll', devices: 'employeeDevices', groups: 'employeeGroups' }[
+                        item.employeeAccess?.scope
+                      ] || 'employeeAccess',
+                    )
+                  ) : (
+                    <UserDevicesValue userId={item.id} />
+                  )}
                 </TableCell>
                 <TableCell className={classes.columnAction} padding="none">
                   <CollectionActions
@@ -117,7 +125,13 @@ const UsersPage = () => {
                     editPath="/settings/user"
                     endpoint="users"
                     onReload={reload}
-                    customActions={manager ? [actionLogin, actionConnections] : [actionConnections]}
+                    customActions={
+                      item.companyId
+                        ? []
+                        : manager
+                          ? [actionLogin, actionConnections]
+                          : [actionConnections]
+                    }
                   />
                 </TableCell>
               </TableRow>

@@ -277,16 +277,10 @@ const MaintenanceForm = ({ id, initial, linked }) => {
         // One reminder per vehicle, each with its own last service.
         await Promise.all(
           vehicles.map(async (deviceId) => {
-            const response = await fetchOrThrow('api/maintenance', {
+            await fetchOrThrow(`api/maintenance?deviceId=${deviceId}`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ ...item, period, start: nextOf(last[deviceId]) }),
-            });
-            const created = await response.json();
-            await fetchOrThrow('api/permissions', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ deviceId, maintenanceId: created.id }),
             });
           }),
         );

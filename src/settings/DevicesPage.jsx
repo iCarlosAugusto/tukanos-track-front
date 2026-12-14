@@ -1,3 +1,4 @@
+import { useEmployee, useCan } from '../common/util/employee';
 import { useCallback, useReducer, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -40,6 +41,8 @@ const DevicesPage = () => {
 
   const groups = useSelector((state) => state.groups.items);
 
+  const employee = useEmployee();
+  const create = useCan('devices.create');
   const manager = useManager();
   const deviceReadonly = useDeviceReadonly();
   const coordinateFormat = usePreference('coordinateFormat');
@@ -152,7 +155,7 @@ const DevicesPage = () => {
                   editPath="/settings/device"
                   endpoint="devices"
                   onReload={reload}
-                  customActions={[actionConnections]}
+                  customActions={employee ? [] : [actionConnections]}
                   readonly={deviceReadonly}
                 />
               </TableCell>
@@ -190,7 +193,7 @@ const DevicesPage = () => {
           </TableRow>
         </TableFooter>
       </Table>
-      <AddFab editPath="/settings/device" />
+      {create && <AddFab editPath="/settings/device" />}
     </PageLayout>
   );
 };
