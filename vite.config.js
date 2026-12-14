@@ -24,15 +24,15 @@ export default defineConfig(() => ({
       apply: 'serve',
       transformIndexHtml: (html) =>
         html
-          .replaceAll('${title}', 'Tukanos Track')
-          .replaceAll('${description}', 'Tukanos Track')
+          .replaceAll('${title}', 'Tukanos')
+          .replaceAll('${description}', 'Tukanos - Rastreamento veicular')
           .replaceAll('${colorPrimary}', '#1a237e'),
     },
     svgr(),
     react(),
     VitePWA({
       injectRegister: false,
-      includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
+      includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       workbox: {
         navigateFallbackDenylist: [/\/api(\/|$)/],
         globPatterns: ['**/*.{js,css,html,woff,woff2,mp3}'],
