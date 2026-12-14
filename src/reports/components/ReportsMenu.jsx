@@ -1,6 +1,4 @@
 import { List, ListSubheader } from '@mui/material';
-import MapIcon from '@mui/icons-material/Map';
-import SettingsIcon from '@mui/icons-material/Settings';
 import StarIcon from '@mui/icons-material/Star';
 import TimelineIcon from '@mui/icons-material/Timeline';
 import PauseCircleFilledIcon from '@mui/icons-material/PauseCircleFilled';
@@ -19,6 +17,7 @@ import { useTranslation } from '../../common/components/LocalizationProvider';
 import { useAdministrator, useRestriction } from '../../common/util/permissions';
 import useFeatures from '../../common/util/useFeatures';
 import MenuItem from '../../common/components/MenuItem';
+import { MapPinIcon, SettingsIcon } from '../../common/components/NavigationIcons';
 
 const ReportsMenu = () => {
   const t = useTranslation();
@@ -137,7 +136,7 @@ const ReportsMenu = () => {
         {features.disableTabs && (
           <>
             <ListSubheader>{t('menuMore')}</ListSubheader>
-            <MenuItem title={t('mapTitle')} link="/" icon={<MapIcon />} />
+            <MenuItem title={t('mapTitle')} link="/" icon={<MapPinIcon />} />
             <MenuItem
               title={t('settingsTitle')}
               link="/settings/preferences"

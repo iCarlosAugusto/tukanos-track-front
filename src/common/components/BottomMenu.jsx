@@ -11,18 +11,15 @@ import {
   Badge,
 } from '@mui/material';
 
-import DescriptionIcon from '@mui/icons-material/Description';
-import SettingsIcon from '@mui/icons-material/Settings';
-import MapIcon from '@mui/icons-material/Map';
 import PersonIcon from '@mui/icons-material/Person';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
-import DashboardIcon from '@mui/icons-material/SpaceDashboard';
 
 import { sessionActions } from '../../store';
 import { useTranslation } from './LocalizationProvider';
 import { useRestriction } from '../util/permissions';
 import { nativePostMessage } from './NativeInterface';
 import { useRentalHome } from '../util/rentalHome';
+import { MapPinIcon, ReportsIcon, SettingsIcon, TodayIcon } from './NavigationIcons';
 
 // Tukanos: `vertical` is the icon rail on the left of the desktop map.
 const BottomMenu = ({ vertical = false }) => {
@@ -160,23 +157,19 @@ const BottomMenu = ({ vertical = false }) => {
         }}
       >
         {rentalHome && (
-          <BottomNavigationAction label={t('rentalToday')} icon={<DashboardIcon />} value="today" />
+          <BottomNavigationAction label={t('rentalToday')} icon={<TodayIcon />} value="today" />
         )}
         <BottomNavigationAction
           label={t('mapTitle')}
           icon={
             <Badge color="error" variant="dot" overlap="circular" invisible={socket !== false}>
-              <MapIcon />
+              <MapPinIcon />
             </Badge>
           }
           value="map"
         />
         {!disableReports && (
-          <BottomNavigationAction
-            label={t('reportTitle')}
-            icon={<DescriptionIcon />}
-            value="reports"
-          />
+          <BottomNavigationAction label={t('reportTitle')} icon={<ReportsIcon />} value="reports" />
         )}
         {!readonly && (
           <BottomNavigationAction

@@ -1,6 +1,4 @@
 import { List, ListSubheader } from '@mui/material';
-import MapIcon from '@mui/icons-material/Map';
-import AssessmentIcon from '@mui/icons-material/Assessment';
 import MailOutlinedIcon from '@mui/icons-material/MailOutlined';
 import TuneIcon from '@mui/icons-material/Tune';
 import DrawIcon from '@mui/icons-material/Draw';
@@ -8,20 +6,14 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import FolderIcon from '@mui/icons-material/Folder';
 import PersonIcon from '@mui/icons-material/Person';
 import SettingsIcon from '@mui/icons-material/Settings';
-import BuildIcon from '@mui/icons-material/Build';
 import PeopleIcon from '@mui/icons-material/People';
-import TodayIcon from '@mui/icons-material/Today';
+import CalendarIcon from '@mui/icons-material/Today';
 import SendIcon from '@mui/icons-material/Send';
 import RouterIcon from '@mui/icons-material/Router';
-import DnsIcon from '@mui/icons-material/Dns';
 import HelpIcon from '@mui/icons-material/Help';
 import PaymentIcon from '@mui/icons-material/Payment';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import CalculateIcon from '@mui/icons-material/Calculate';
-import CarRentalIcon from '@mui/icons-material/CarRental';
-import DashboardIcon from '@mui/icons-material/SpaceDashboard';
-import PointOfSaleIcon from '@mui/icons-material/PointOfSale';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import GavelIcon from '@mui/icons-material/Gavel';
 import PolicyIcon from '@mui/icons-material/Policy';
@@ -39,6 +31,17 @@ import { useCan } from '../../common/util/employee';
 import useFeatures from '../../common/util/useFeatures';
 import MenuItem from '../../common/components/MenuItem';
 import { nativeEnvironment } from '../../common/components/NativeInterface';
+import {
+  CashierIcon,
+  ContractsIcon,
+  InstallmentsIcon,
+  MaintenanceIcon,
+  MapPinIcon,
+  RentersIcon,
+  ReportsIcon,
+  TodayIcon,
+  VehiclesIcon,
+} from '../../common/components/NavigationIcons';
 
 const SettingsMenu = () => {
   const t = useTranslation();
@@ -66,27 +69,27 @@ const SettingsMenu = () => {
             <MenuItem
               title={t('rentalToday')}
               link="/today"
-              icon={<DashboardIcon />}
+              icon={<TodayIcon />}
               selected={location.pathname === '/today'}
             />
             <MenuItem
               title={t('rentalTitle')}
               link="/settings/rentals"
-              icon={<CarRentalIcon />}
+              icon={<ContractsIcon />}
               selected={location.pathname.startsWith('/settings/rental')}
             />
             {financeView && (
               <MenuItem
                 title={t('rentalInstallments')}
                 link="/settings/installments"
-                icon={<ReceiptLongIcon />}
+                icon={<InstallmentsIcon />}
                 selected={location.pathname.startsWith('/settings/installments')}
               />
             )}
             <MenuItem
               title={t('rentalCashier')}
               link="/settings/cashier"
-              icon={<PointOfSaleIcon />}
+              icon={<CashierIcon />}
               selected={location.pathname.startsWith('/settings/cashier')}
             />
             <MenuItem
@@ -100,11 +103,11 @@ const SettingsMenu = () => {
         <ListSubheader>{t('menuFleet')}</ListSubheader>
         {features.disableTabs && (
           <>
-            <MenuItem title={t('mapTitle')} link="/" icon={<MapIcon />} selected={false} />
+            <MenuItem title={t('mapTitle')} link="/" icon={<MapPinIcon />} selected={false} />
             <MenuItem
               title={t('reportTitle')}
               link="/reports/combined"
-              icon={<AssessmentIcon />}
+              icon={<ReportsIcon />}
               selected={false}
             />
           </>
@@ -114,7 +117,7 @@ const SettingsMenu = () => {
             <MenuItem
               title={t('deviceTitle')}
               link="/settings/devices"
-              icon={<DnsIcon />}
+              icon={<VehiclesIcon />}
               selected={location.pathname.startsWith('/settings/device')}
             />
             <MenuItem
@@ -135,7 +138,7 @@ const SettingsMenu = () => {
               <MenuItem
                 title={t('sharedDrivers')}
                 link="/settings/drivers"
-                icon={<PersonIcon />}
+                icon={<RentersIcon />}
                 selected={location.pathname.startsWith('/settings/driver')}
               />
             )}
@@ -143,7 +146,7 @@ const SettingsMenu = () => {
               <MenuItem
                 title={t('sharedCalendars')}
                 link="/settings/calendars"
-                icon={<TodayIcon />}
+                icon={<CalendarIcon />}
                 selected={location.pathname.startsWith('/settings/calendar')}
               />
             )}
@@ -159,7 +162,7 @@ const SettingsMenu = () => {
               <MenuItem
                 title={t('sharedMaintenance')}
                 link="/settings/maintenances"
-                icon={<BuildIcon />}
+                icon={<MaintenanceIcon />}
                 selected={location.pathname.startsWith('/settings/maintenance')}
               />
             )}
