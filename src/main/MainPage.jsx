@@ -179,11 +179,7 @@ const MainPage = () => {
     <div className={classes.root}>
       {desktop && (
         <Suspense fallback={null}>
-          <MainMap
-            filteredPositions={filteredPositions}
-            selectedPosition={selectedPosition}
-            onEventsClick={onEventsClick}
-          />
+          <MainMap filteredPositions={filteredPositions} selectedPosition={selectedPosition} />
         </Suspense>
       )}
       <div className={classes.sidebar}>
@@ -201,7 +197,7 @@ const MainPage = () => {
               setFilterSort={setFilterSort}
               filterMap={filterMap}
               setFilterMap={setFilterMap}
-              onEventsClick={features.disableEvents ? null : onEventsClick}
+              onEventsClick={desktop || features.disableEvents ? null : onEventsClick}
             />
             {(devicesOpen || desktop) && filteredDevices.length > 0 && (
               <div className={classes.chips}>
@@ -246,7 +242,7 @@ const MainPage = () => {
           )}
         </div>
       </div>
-      <EventsDrawer open={eventsOpen} onClose={() => setEventsOpen(false)} />
+      {!desktop && <EventsDrawer open={eventsOpen} onClose={() => setEventsOpen(false)} />}
       {selectedDeviceId && !features.disableStatusCard && (
         <StatusCard
           deviceId={selectedDeviceId}

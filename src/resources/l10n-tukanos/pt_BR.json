@@ -682,6 +682,8 @@
   "mapNoSignalFor": "Sem sinal há {time}",
   "mapFilterAll": "Todos",
   "mapAlerts": "Alertas",
+  "mapConnectionLive": "Ao vivo",
+  "mapConnectionOffline": "Sem conexão",
   "mapFirstTitle": "Ligue seu primeiro rastreador",
   "mapFirstText": "Em poucos minutos ele aparece aqui no mapa.",
   "mapFirstStep1": "Cadastre o veículo com o IMEI que está na etiqueta do rastreador.",

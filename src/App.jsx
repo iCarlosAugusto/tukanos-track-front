@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useMediaQuery, useTheme } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import BottomMenu from './common/components/BottomMenu';
+import MapHeader from './main/MapHeader';
 import SocketController from './SocketController';
 import CachingController from './CachingController';
 import { useCatch, useAsyncTask } from './reactHelper';
@@ -100,16 +101,18 @@ const App = () => {
     return <TermsDialog open onCancel={() => navigate('/login')} onAccept={() => acceptTerms()} />;
   }
   if (user.companyId) return <EmployeeApp user={user} />;
+  const showMapHeader = desktop && location.pathname === '/';
   return (
     <>
       <SocketController />
       <CachingController />
       <UpdateController />
       <MotionController />
+      {showMapHeader && <MapHeader showAccount={!features.disableTabs} />}
       <div className={classes.shell}>
         {desktop && !features.disableTabs && (
           <div className={classes.rail}>
-            <BottomMenu vertical />
+            <BottomMenu vertical hideAccount={showMapHeader} />
           </div>
         )}
         <div className={classes.page}>

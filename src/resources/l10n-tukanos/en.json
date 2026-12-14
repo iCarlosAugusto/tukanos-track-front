@@ -682,6 +682,8 @@
   "mapNoSignalFor": "No signal for {time}",
   "mapFilterAll": "All",
   "mapAlerts": "Alerts",
+  "mapConnectionLive": "Live",
+  "mapConnectionOffline": "Disconnected",
   "mapFirstTitle": "Connect your first tracker",
   "mapFirstText": "In a few minutes it shows up here on the map.",
   "mapFirstStep1": "Register the vehicle with the IMEI printed on the tracker label.",
