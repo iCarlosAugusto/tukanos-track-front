@@ -18,6 +18,16 @@ export default defineConfig(() => ({
     chunkSizeWarningLimit: 1100,
   },
   plugins: [
+    {
+      // In production the backend (OverrideTextFilter) fills these placeholders; do the same in dev
+      name: 'dev-html-placeholders',
+      apply: 'serve',
+      transformIndexHtml: (html) =>
+        html
+          .replaceAll('${title}', 'Tukanos Track')
+          .replaceAll('${description}', 'Tukanos Track')
+          .replaceAll('${colorPrimary}', '#1a237e'),
+    },
     svgr(),
     react(),
     VitePWA({
