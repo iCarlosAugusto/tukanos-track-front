@@ -136,7 +136,12 @@ const BottomMenu = () => {
 
   return (
     <Paper square elevation={3}>
-      <BottomNavigation value={currentSelection()} onChange={handleSelection} showLabels>
+      <BottomNavigation
+        value={currentSelection()}
+        onChange={handleSelection}
+        showLabels
+        sx={{ '& .MuiBottomNavigationAction-root': { minWidth: 0, px: 0.5 } }}
+      >
         {rentalHome && (
           <BottomNavigationAction label={t('rentalToday')} icon={<DashboardIcon />} value="today" />
         )}

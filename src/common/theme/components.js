@@ -1,4 +1,9 @@
 export default {
+  MuiCssBaseline: {
+    defaultProps: {
+      enableColorScheme: true,
+    },
+  },
   MuiUseMediaQuery: {
     defaultProps: {
       noSsr: true,
