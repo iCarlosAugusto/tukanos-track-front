@@ -91,6 +91,7 @@ const RegisterPage = () => {
 
   const signup = !server.newServer;
 
+  const [activationCode, setActivationCode] = useState('');
   const [name, setName] = useState('');
   const [cpf, setCpf] = useState('');
   const [email, setEmail] = useState('');
@@ -114,6 +115,7 @@ const RegisterPage = () => {
   );
 
   const errors = {
+    activationCode: !/^[A-F0-9]{24}$/.test(activationCode),
     name: !name.trim(),
     document: !isValidCpf(cpf),
     email: !isValidEmail(email.trim()),
@@ -147,6 +149,7 @@ const RegisterPage = () => {
       const body = signup
         ? {
             name: name.trim(),
+            activationCode,
             email: email.trim(),
             password,
             document: cpf,
@@ -238,6 +241,15 @@ const RegisterPage = () => {
         </div>
         {signup ? (
           <>
+            <TextField
+              required
+              label={t('j16Code')}
+              name="activationCode"
+              value={activationCode}
+              autoComplete="one-time-code"
+              onChange={(event) => setActivationCode(event.target.value.trim().toUpperCase())}
+              {...fieldProps('activationCode', 'j16Invalid', t('j16CodeHelp'))}
+            />
             <TextField
               required
               label={t('signupFullName')}

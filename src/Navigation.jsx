@@ -14,6 +14,7 @@ import fetchOrThrow from './common/util/fetchOrThrow';
 
 const CombinedReportPage = lazy(() => import('./reports/CombinedReportPage'));
 const PositionsReportPage = lazy(() => import('./reports/PositionsReportPage'));
+const J16InvitationPage = lazy(() => import('./settings/J16InvitationPage'));
 const ServerPage = lazy(() => import('./settings/ServerPage'));
 const UsersPage = lazy(() => import('./settings/UsersPage'));
 const DevicePage = lazy(() => import('./settings/DevicePage'));
@@ -163,6 +164,7 @@ const Navigation = () => {
             <Route path="command/:id" element={<CommandPage />} />
             <Route path="command" element={<CommandPage />} />
             <Route element={<AdminRoute />}>
+              <Route path="j16" element={<J16InvitationPage />} />
               <Route path="protocols" element={<ProtocolsPage />} />
               <Route path="attributes" element={<ComputedAttributesPage />} />
               <Route path="attribute/:id" element={<ComputedAttributePage />} />

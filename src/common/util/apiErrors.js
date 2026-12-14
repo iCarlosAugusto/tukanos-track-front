@@ -1,6 +1,10 @@
 // Tukanos: the server answers errors with English text. Messages of our own endpoints are mapped to
 // translation keys here; anything else is shown as it came.
 const messageKeys = {
+  'Invalid J16 invitation': 'j16BadInvitation',
+  'Invalid J16 code': 'j16Invalid',
+  'J16 already assigned': 'j16Assigned',
+  'J16 email unavailable': 'j16Unavailable',
   'Rental is closed and can not be changed': 'rentalErrorClosed',
   'Vehicle and renter of an active rental can not be changed': 'rentalErrorActiveTargets',
   'Return the vehicle before removing an active rental': 'rentalErrorRemoveActive',

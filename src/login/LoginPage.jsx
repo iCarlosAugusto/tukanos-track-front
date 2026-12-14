@@ -309,7 +309,13 @@ const LoginPage = () => {
             </Link>
           )}
           {privacyUrl && (
-            <Link href={privacyUrl} target="_blank" rel="noopener" underline="none" variant="caption">
+            <Link
+              href={privacyUrl}
+              target="_blank"
+              rel="noopener"
+              underline="none"
+              variant="caption"
+            >
               {t('userPrivacy')}
             </Link>
           )}

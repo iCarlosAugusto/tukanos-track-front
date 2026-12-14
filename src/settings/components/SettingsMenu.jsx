@@ -1,4 +1,5 @@
 import { Divider, List } from '@mui/material';
+import MailOutlinedIcon from '@mui/icons-material/MailOutlined';
 import TuneIcon from '@mui/icons-material/Tune';
 import DrawIcon from '@mui/icons-material/Draw';
 import NotificationsIcon from '@mui/icons-material/Notifications';
@@ -185,6 +186,14 @@ const SettingsMenu = () => {
         <>
           <Divider />
           <List>
+            {admin && (
+              <MenuItem
+                title={t('j16Invite')}
+                link="/settings/j16"
+                icon={<MailOutlinedIcon />}
+                selected={location.pathname === '/settings/j16'}
+              />
+            )}
             {admin && (
               <MenuItem
                 title={t('settingsProtocols')}
