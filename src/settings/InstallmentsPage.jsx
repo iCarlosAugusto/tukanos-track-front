@@ -45,8 +45,6 @@ import {
 } from './components/DashboardParts';
 import { monoFont } from './components/TodayParts';
 
-const RENTAL_LIMIT = 200;
-
 const digitsOnly = (value) => (value ? String(value).replace(/\D/g, '') : '');
 
 const whatsappUrl = (phone, message) => {
@@ -90,9 +88,8 @@ const InstallmentsPage = () => {
   const financeCreate = useCan('finance.create');
   const devices = useSelector((state) => state.devices.items);
 
-  const [rentals, setRentals] = useState([]);
   const [drivers, setDrivers] = useState({});
-  const [payments, setPayments] = useState({});
+  const [paymentsList, setPaymentsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -115,30 +112,16 @@ const InstallmentsPage = () => {
       }
       setLoading(true);
       try {
-        const [rentalsRes, driversRes] = await Promise.all([
-          fetchOrThrow(`api/rentals?limit=${RENTAL_LIMIT}`, { signal }),
+        const [paymentsRes, driversRes] = await Promise.all([
+          fetchOrThrow('api/rentals/payments', { signal }),
           fetchOrThrow('api/drivers', { signal }),
         ]);
-        const [rentalsData, driversData] = await Promise.all([
-          rentalsRes.json(),
+        const [paymentsData, driversData] = await Promise.all([
+          paymentsRes.json(),
           driversRes.json(),
         ]);
-        const visibleRentals = rentalsData.filter((item) => item.status !== 'cancelled');
-        setRentals(visibleRentals);
+        setPaymentsList(paymentsData);
         setDrivers(Object.fromEntries(driversData.map((driver) => [driver.id, driver])));
-
-        if (visibleRentals.length > 0) {
-          const ids = new URLSearchParams(visibleRentals.map((item) => ['id', item.id]));
-          const paymentsRes = await fetchOrThrow(`api/rentals/payments?${ids.toString()}`, {
-            signal,
-          });
-          const paymentsData = await paymentsRes.json();
-          setPayments(
-            Object.fromEntries(paymentsData.map((payment) => [payment.rentalId, payment])),
-          );
-        } else {
-          setPayments({});
-        }
       } finally {
         setLoading(false);
       }
@@ -150,14 +133,10 @@ const InstallmentsPage = () => {
 
   const rows = useMemo(
     () =>
-      rentals
-        .map((rental) => {
-          const payment = payments[rental.id];
-          if (!payment) {
-            return null;
-          }
-          const driver = drivers[rental.driverId];
-          const device = devices[rental.deviceId];
+      paymentsList
+        .map((payment) => {
+          const driver = drivers[payment.driverId];
+          const device = devices[payment.deviceId];
           const state = classifyInstallment(payment, now);
           const isPaid = state.key === 'paid';
           const amount = isPaid
@@ -167,21 +146,20 @@ const InstallmentsPage = () => {
               : Math.max(0, payment.balance || 0);
           const dateValue = isPaid ? payment.lastPaidTime : payment.nextDueTime;
           return {
-            rental,
+            rental: { id: payment.rentalId },
             payment,
             driver,
             device,
-            driverName: driver?.name || `#${rental.driverId}`,
+            driverName: driver?.name || `#${payment.driverId}`,
             driverPhone: driver?.phone || '',
-            vehicleName: device?.name || `#${rental.deviceId}`,
+            vehicleName: device?.name || `#${payment.deviceId}`,
             dueDate: dateValue ? dayjs(dateValue).format('DD/MM') : '—',
             amount,
             state,
           };
         })
-        .filter(Boolean)
         .filter((row) => row.amount > 0 || row.state.key === 'paid'),
-    [rentals, payments, drivers, devices, now],
+    [paymentsList, drivers, devices, now],
   );
 
   const summary = useMemo(() => {
