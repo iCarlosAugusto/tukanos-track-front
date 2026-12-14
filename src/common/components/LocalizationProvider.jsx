@@ -227,7 +227,7 @@ export const LocalizationProvider = ({ children }) => {
 
   useAsyncTask(
     async ({ signal }) => {
-      if (user && !user.attributes.language && !serverLanguage) {
+      if (user && !user.companyId && !user.attributes.language && !serverLanguage) {
         const response = await fetchOrThrow(`api/users/${user.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },

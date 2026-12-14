@@ -1,3 +1,4 @@
+import { useEmployee } from '../common/util/employee';
 import { useState } from 'react';
 import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router-dom';
@@ -28,6 +29,7 @@ const DevicePage = () => {
   const { classes } = useSettingsStyles();
   const t = useTranslation();
 
+  const employee = useEmployee();
   const manager = useManager();
 
   const [searchParams] = useSearchParams();
@@ -97,12 +99,14 @@ const DevicePage = () => {
               <Typography variant="subtitle1">{t('sharedExtra')}</Typography>
             </AccordionSummary>
             <AccordionDetails className={classes.details}>
-              <SelectField
-                value={item.groupId}
-                onChange={(event) => setItem({ ...item, groupId: Number(event.target.value) })}
-                endpoint="api/groups"
-                label={t('groupParent')}
-              />
+              {!employee && (
+                <SelectField
+                  value={item.groupId}
+                  onChange={(event) => setItem({ ...item, groupId: Number(event.target.value) })}
+                  endpoint="api/groups"
+                  label={t('groupParent')}
+                />
+              )}
               <TextField
                 value={item.phone || ''}
                 onChange={(event) => setItem({ ...item, phone: event.target.value })}
@@ -129,12 +133,14 @@ const DevicePage = () => {
                   .sort((a, b) => a.name.localeCompare(b.name))}
                 label={t('deviceCategory')}
               />
-              <SelectField
-                value={item.calendarId}
-                onChange={(event) => setItem({ ...item, calendarId: Number(event.target.value) })}
-                endpoint="api/calendars"
-                label={t('sharedCalendar')}
-              />
+              {!employee && (
+                <SelectField
+                  value={item.calendarId}
+                  onChange={(event) => setItem({ ...item, calendarId: Number(event.target.value) })}
+                  endpoint="api/calendars"
+                  label={t('sharedCalendar')}
+                />
+              )}
               <TextField
                 label={t('userExpirationTime')}
                 type="date"
@@ -165,7 +171,7 @@ const DevicePage = () => {
               </Button>
             </AccordionDetails>
           </Accordion>
-          {item.id && (
+          {!employee && item.id && (
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <Typography variant="subtitle1">{t('attributeDeviceImage')}</Typography>

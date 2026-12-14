@@ -1,3 +1,4 @@
+import { useCan, useEmployee } from '../common/util/employee';
 import { useMemo, useReducer, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -130,7 +131,9 @@ const MaintenanceRow = ({ row, onDone, onReload, readonly }) => {
   const t = useTranslation();
   const { maintenance, device, status } = row;
 
+  const canEdit = useCan('maintenance.edit');
   const canMarkDone =
+    canEdit &&
     !readonly &&
     device &&
     measureOf(maintenance.type) !== 'advanced' &&
@@ -263,6 +266,8 @@ const EmptyState = ({ readonly }) => {
 
 const MaintenancesPage = () => {
   const t = useTranslation();
+  const create = useCan('maintenance.create');
+  const employee = useEmployee();
   const readonly = useRestriction('readonly');
 
   const devices = useSelector((state) => state.devices.items);
@@ -282,7 +287,7 @@ const MaintenancesPage = () => {
       void reloadKey;
       const [maintenanceResponse, notificationResponse] = await Promise.all([
         fetchOrThrow('api/maintenance', { signal }),
-        fetchOrThrow('api/notifications', { signal }),
+        employee ? null : fetchOrThrow('api/notifications', { signal }),
       ]);
       const linked = {};
       await Promise.all(
@@ -296,12 +301,12 @@ const MaintenancesPage = () => {
             });
           }),
       );
-      const notifications = await notificationResponse.json();
+      const notifications = employee ? [] : await notificationResponse.json();
       setAlertsOn(notifications.some((notification) => notification.type === 'maintenance'));
       setLinks(linked);
       setMaintenances(await maintenanceResponse.json());
     },
-    [reloadKey, deviceIds],
+    [reloadKey, deviceIds, employee],
   );
 
   const enableAlerts = useCatch(async () => {
@@ -376,7 +381,7 @@ const MaintenancesPage = () => {
         {maintenances && maintenances.length > 0 && (
           <SearchHeader keyword={keyword} setKeyword={setKeyword} />
         )}
-        {!alertsOn && !readonly && maintenances?.length > 0 && (
+        {!employee && !alertsOn && !readonly && maintenances?.length > 0 && (
           <Alert
             severity="info"
             sx={{ mx: 2, mb: 2 }}
@@ -417,7 +422,7 @@ const MaintenancesPage = () => {
             ))}
           </Box>
         )}
-        {maintenances && maintenances.length === 0 && <EmptyState readonly={readonly} />}
+        {maintenances && maintenances.length === 0 && <EmptyState readonly={readonly || !create} />}
         {maintenances && maintenances.length > 0 && (
           <Paper
             variant="outlined"
@@ -446,7 +451,7 @@ const MaintenancesPage = () => {
         )}
       </Box>
       {doneRow && <DoneDialog row={doneRow} onClose={handleDoneClose} />}
-      <AddFab editPath="/settings/maintenance" />
+      {create && <AddFab editPath="/settings/maintenance" />}
     </PageLayout>
   );
 };

@@ -1,3 +1,4 @@
+import EmployeeApp from './EmployeeApp';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useMediaQuery, useTheme } from '@mui/material';
@@ -43,6 +44,14 @@ const App = () => {
   const user = useSelector((state) => state.session.user);
 
   const acceptTerms = useCatch(async () => {
+    if (user.companyId) {
+      const response = await fetchOrThrow('api/session/terms', {
+        method: 'POST',
+        body: new URLSearchParams(),
+      });
+      dispatch(sessionActions.updateUser(await response.json()));
+      return;
+    }
     const response = await fetchOrThrow(`api/users/${user.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -73,6 +82,7 @@ const App = () => {
   if (termsUrl && !user.attributes.termsAccepted) {
     return <TermsDialog open onCancel={() => navigate('/login')} onAccept={() => acceptTerms()} />;
   }
+  if (user.companyId) return <EmployeeApp user={user} />;
   return (
     <>
       <SocketController />

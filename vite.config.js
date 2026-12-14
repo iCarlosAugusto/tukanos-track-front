@@ -18,11 +18,21 @@ export default defineConfig(() => ({
     chunkSizeWarningLimit: 1100,
   },
   plugins: [
+    {
+      // In production the backend (OverrideTextFilter) fills these placeholders; do the same in dev
+      name: 'dev-html-placeholders',
+      apply: 'serve',
+      transformIndexHtml: (html) =>
+        html
+          .replaceAll('${title}', 'Tukanos')
+          .replaceAll('${description}', 'Tukanos - Rastreamento veicular')
+          .replaceAll('${colorPrimary}', '#1a237e'),
+    },
     svgr(),
     react(),
     VitePWA({
       injectRegister: false,
-      includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
+      includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       workbox: {
         navigateFallbackDenylist: [/\/api(\/|$)/],
         globPatterns: ['**/*.{js,css,html,woff,woff2,mp3}'],

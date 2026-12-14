@@ -1,3 +1,4 @@
+import { useCan } from '../../common/util/employee';
 import { useState } from 'react';
 import {
   Alert,
@@ -412,7 +413,8 @@ const RentalStatementView = ({ rental, reloadKey, onChanged }) => {
   const installmentKey = weekly ? 'rentalInstallmentWeekly' : 'rentalInstallment';
   const installmentsKey = weekly ? 'rentalInstallmentsWeekly' : 'rentalInstallments';
   const t = useTranslation();
-  const readonly = useRestriction('readonly');
+  const create = useCan('finance.create');
+  const readonly = useRestriction('readonly') || !create;
   const distanceUnit = useAttributePreference('distanceUnit');
 
   const [statement, setStatement] = useState();
