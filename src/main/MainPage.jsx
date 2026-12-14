@@ -5,7 +5,6 @@ import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useDispatch, useSelector } from 'react-redux';
 import DeviceList from './DeviceList';
-import BottomMenu from '../common/components/BottomMenu';
 import StatusCard from '../common/components/StatusCard';
 import { devicesActions } from '../store';
 import usePersistedState from '../common/util/usePersistedState';
@@ -34,14 +33,15 @@ const MainMap = lazy(() => import('./MainMap'));
 const useStyles = makeStyles()((theme) => ({
   root: {
     height: '100%',
+    position: 'relative',
   },
   sidebar: {
     pointerEvents: 'none',
     display: 'flex',
     flexDirection: 'column',
     [theme.breakpoints.up('md')]: {
-      position: 'fixed',
-      left: RAIL_WIDTH,
+      position: 'absolute',
+      left: 0,
       top: 0,
       height: `calc(100% - ${theme.spacing(3)})`,
       width: theme.dimensions.drawerWidthDesktop,
@@ -70,14 +70,6 @@ const useStyles = makeStyles()((theme) => ({
     flexWrap: 'wrap',
     gap: theme.spacing(0.75),
     padding: theme.spacing(0, 2, 1.5),
-  },
-  rail: {
-    position: 'fixed',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: RAIL_WIDTH,
-    zIndex: 6,
   },
   middle: {
     flex: 1,
@@ -254,11 +246,6 @@ const MainPage = () => {
           )}
         </div>
       </div>
-      {desktop && !features.disableTabs && (
-        <div className={classes.rail}>
-          <BottomMenu vertical />
-        </div>
-      )}
       <EventsDrawer open={eventsOpen} onClose={() => setEventsOpen(false)} />
       {selectedDeviceId && !features.disableStatusCard && (
         <StatusCard

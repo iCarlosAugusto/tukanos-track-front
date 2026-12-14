@@ -17,6 +17,7 @@ import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 import { useAdministrator, useRestriction } from '../../common/util/permissions';
+import useFeatures from '../../common/util/useFeatures';
 import MenuItem from '../../common/components/MenuItem';
 
 const ReportsMenu = () => {
@@ -25,6 +26,7 @@ const ReportsMenu = () => {
 
   const admin = useAdministrator();
   const readonly = useRestriction('readonly');
+  const features = useFeatures();
 
   const buildLink = (path) => {
     const sourceParams = new URLSearchParams(location.search);
@@ -132,9 +134,17 @@ const ReportsMenu = () => {
             selected={location.pathname === '/reports/audit'}
           />
         )}
-        <ListSubheader>{t('menuMore')}</ListSubheader>
-        <MenuItem title={t('mapTitle')} link="/" icon={<MapIcon />} />
-        <MenuItem title={t('settingsTitle')} link="/settings/preferences" icon={<SettingsIcon />} />
+        {features.disableTabs && (
+          <>
+            <ListSubheader>{t('menuMore')}</ListSubheader>
+            <MenuItem title={t('mapTitle')} link="/" icon={<MapIcon />} />
+            <MenuItem
+              title={t('settingsTitle')}
+              link="/settings/preferences"
+              icon={<SettingsIcon />}
+            />
+          </>
+        )}
       </List>
     </>
   );

@@ -29,6 +29,7 @@ const useStyles = makeStyles()((theme, { miniVariant }) => ({
     },
   },
   desktopDrawer: {
+    position: 'relative',
     width: miniVariant ? theme.spacing(9) : theme.dimensions.navWidthDesktop,
     overflowX: 'hidden',
     transition: theme.transitions.create('width', {

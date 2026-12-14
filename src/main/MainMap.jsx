@@ -64,13 +64,10 @@ const MainMap = ({ filteredPositions, selectedPosition, onEventsClick }) => {
       <MapScale />
       <MapCurrentLocation />
       <MapGeocoder />
-      {desktop && (!features.disableDeviceList || !features.disableTabs) && (
+      {desktop && !features.disableDeviceList && (
         <MapPadding
           start={
-            (features.disableDeviceList
-              ? 0
-              : parseInt(theme.dimensions.drawerWidthDesktop, 10) +
-                parseInt(theme.spacing(1.5), 10)) + (features.disableTabs ? 0 : 72)
+            parseInt(theme.dimensions.drawerWidthDesktop, 10) + parseInt(theme.spacing(1.5), 10)
           }
         />
       )}

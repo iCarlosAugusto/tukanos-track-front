@@ -98,13 +98,17 @@ const SettingsMenu = () => {
           </>
         )}
         <ListSubheader>{t('menuFleet')}</ListSubheader>
-        <MenuItem title={t('mapTitle')} link="/" icon={<MapIcon />} selected={false} />
-        <MenuItem
-          title={t('reportTitle')}
-          link="/reports/combined"
-          icon={<AssessmentIcon />}
-          selected={false}
-        />
+        {features.disableTabs && (
+          <>
+            <MenuItem title={t('mapTitle')} link="/" icon={<MapIcon />} selected={false} />
+            <MenuItem
+              title={t('reportTitle')}
+              link="/reports/combined"
+              icon={<AssessmentIcon />}
+              selected={false}
+            />
+          </>
+        )}
         {!readonly && (
           <>
             <MenuItem

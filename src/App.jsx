@@ -15,9 +15,26 @@ import Loader from './common/components/Loader';
 import useFeatures from './common/util/useFeatures';
 import fetchOrThrow from './common/util/fetchOrThrow';
 
-const useStyles = makeStyles()(() => ({
+const useStyles = makeStyles()((theme) => ({
+  shell: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexGrow: 1,
+    minHeight: 0,
+    [theme.breakpoints.down('md')]: {
+      flexDirection: 'column',
+    },
+  },
+  rail: {
+    flexShrink: 0,
+    zIndex: 6,
+    '@media print': {
+      display: 'none',
+    },
+  },
   page: {
     flexGrow: 1,
+    minWidth: 0,
     overflow: 'auto',
   },
   menu: {
@@ -89,14 +106,21 @@ const App = () => {
       <CachingController />
       <UpdateController />
       <MotionController />
-      <div className={classes.page}>
-        <Outlet />
-      </div>
-      {!desktop && !features.disableTabs && (
-        <div className={classes.menu}>
-          <BottomMenu />
+      <div className={classes.shell}>
+        {desktop && !features.disableTabs && (
+          <div className={classes.rail}>
+            <BottomMenu vertical />
+          </div>
+        )}
+        <div className={classes.page}>
+          <Outlet />
         </div>
-      )}
+        {!desktop && !features.disableTabs && (
+          <div className={classes.menu}>
+            <BottomMenu />
+          </div>
+        )}
+      </div>
     </>
   );
 };
