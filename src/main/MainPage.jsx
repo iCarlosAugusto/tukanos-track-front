@@ -15,6 +15,8 @@ import MainToolbar from './MainToolbar';
 import { useAttributePreference } from '../common/util/preferences';
 import useFeatures from '../common/util/useFeatures';
 import { useTranslation } from '../common/components/LocalizationProvider';
+import { useDeviceReadonly } from '../common/util/permissions';
+import FirstDeviceCard from './FirstDeviceCard';
 
 const isMoving = (position) => !!position && (position.attributes?.motion || position.speed > 2);
 
@@ -55,6 +57,11 @@ const useStyles = makeStyles()((theme) => ({
     [theme.breakpoints.up('md')]: {
       borderRadius: `${theme.shape.borderRadius * 2}px ${theme.shape.borderRadius * 2}px 0 0`,
     },
+  },
+  listBox: {
+    flex: 1,
+    minWidth: 0,
+    height: '100%',
   },
   chips: {
     display: 'flex',
@@ -101,6 +108,11 @@ const MainPage = () => {
 
   const selectedDeviceId = useSelector((state) => state.devices.selectedId);
   const positions = useSelector((state) => state.session.positions);
+  const deviceReadonly = useDeviceReadonly();
+  const noDevices = useSelector(
+    (state) => state.devices.loaded && !Object.keys(state.devices.items).length,
+  );
+  const firstDevice = noDevices && !deviceReadonly;
   const [filteredPositions, setFilteredPositions] = useState([]);
   const selectedPosition = filteredPositions.find(
     (position) => selectedDeviceId && position.deviceId === selectedDeviceId,
@@ -208,9 +220,12 @@ const MainPage = () => {
             <Paper
               square
               className={classes.contentList}
-              style={devicesOpen ? {} : { visibility: 'hidden' }}
+              style={devicesOpen || firstDevice ? {} : { visibility: 'hidden' }}
             >
-              <DeviceList devices={listDevices} />
+              {firstDevice && <FirstDeviceCard />}
+              <div className={classes.listBox} style={firstDevice ? { display: 'none' } : {}}>
+                <DeviceList devices={listDevices} />
+              </div>
             </Paper>
           )}
         </div>
