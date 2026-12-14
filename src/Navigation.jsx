@@ -37,6 +37,7 @@ const DriversPage = lazy(() => import('./settings/DriversPage'));
 const DriverPage = lazy(() => import('./settings/DriverPage'));
 const RentalsPage = lazy(() => import('./settings/RentalsPage'));
 const TodayPage = lazy(() => import('./settings/TodayPage'));
+const InstallmentsPage = lazy(() => import('./settings/InstallmentsPage'));
 const RentalPage = lazy(() => import('./settings/RentalPage'));
 const CashierPage = lazy(() => import('./settings/CashierPage'));
 const PaymentAccountPage = lazy(() => import('./settings/PaymentAccountPage'));
@@ -200,6 +201,7 @@ const Navigation = () => {
             <Route path="driver" element={<DriverPage />} />
             <Route element={<RentalAccountRoute />}>
               <Route path="rentals" element={<RentalsPage />} />
+              <Route path="installments" element={<InstallmentsPage />} />
               <Route path="rental/:id" element={<RentalPage />} />
               <Route path="rental" element={<RentalPage />} />
               <Route path="cashier" element={<CashierPage />} />

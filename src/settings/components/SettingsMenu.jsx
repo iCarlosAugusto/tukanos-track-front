@@ -19,6 +19,7 @@ import CalculateIcon from '@mui/icons-material/Calculate';
 import CarRentalIcon from '@mui/icons-material/CarRental';
 import DashboardIcon from '@mui/icons-material/SpaceDashboard';
 import PointOfSaleIcon from '@mui/icons-material/PointOfSale';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import GavelIcon from '@mui/icons-material/Gavel';
 import PolicyIcon from '@mui/icons-material/Policy';
@@ -32,6 +33,7 @@ import {
   useRentalAccount,
   useRestriction,
 } from '../../common/util/permissions';
+import { useCan } from '../../common/util/employee';
 import useFeatures from '../../common/util/useFeatures';
 import MenuItem from '../../common/components/MenuItem';
 import { nativeEnvironment } from '../../common/components/NativeInterface';
@@ -44,6 +46,7 @@ const SettingsMenu = () => {
   const admin = useAdministrator();
   const manager = useManager();
   const rentalAccount = useRentalAccount();
+  const financeView = useCan('finance.view');
   const userId = useSelector((state) => state.session.user.id);
   const supportLink = useSelector((state) => state.session.server.attributes.support);
   const billingLink = useSelector((state) => state.session.user.attributes.billingLink);
@@ -69,6 +72,14 @@ const SettingsMenu = () => {
               icon={<CarRentalIcon />}
               selected={location.pathname.startsWith('/settings/rental')}
             />
+            {financeView && (
+              <MenuItem
+                title={t('rentalInstallments')}
+                link="/settings/installments"
+                icon={<ReceiptLongIcon />}
+                selected={location.pathname.startsWith('/settings/installments')}
+              />
+            )}
             <MenuItem
               title={t('rentalCashier')}
               link="/settings/cashier"

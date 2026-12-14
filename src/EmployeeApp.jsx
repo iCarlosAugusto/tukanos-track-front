@@ -75,6 +75,7 @@ const EmployeeApp = ({ user }) => {
     editor && { device: 'devices', rental: 'rentals', maintenance: 'maintenance' }[editor[1]];
   const allowed =
     visible.some(([key]) => paths[key] === pathname) ||
+    (pathname === '/settings/installments' && can(user, 'finance.view')) ||
     (editor &&
       (editor[2]
         ? can(user, module + '.edit') || (module === 'rentals' && drivers)
@@ -121,6 +122,14 @@ const EmployeeApp = ({ user }) => {
             {t(title)}
           </Button>
         ))}
+        {can(user, 'finance.view') && (
+          <Button
+            variant={pathname === '/settings/installments' ? 'contained' : 'text'}
+            onClick={() => navigate('/settings/installments')}
+          >
+            {t('rentalInstallments')}
+          </Button>
+        )}
         <Button sx={{ ml: 'auto' }} onClick={logout}>
           {t('loginLogout')}
         </Button>
