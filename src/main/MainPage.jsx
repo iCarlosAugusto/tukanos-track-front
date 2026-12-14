@@ -18,6 +18,8 @@ import { useTranslation } from '../common/components/LocalizationProvider';
 import { useDeviceReadonly } from '../common/util/permissions';
 import FirstDeviceCard from './FirstDeviceCard';
 
+const RAIL_WIDTH = 72;
+
 const isMoving = (position) => !!position && (position.attributes?.motion || position.speed > 2);
 
 const quickFilters = {
@@ -39,7 +41,7 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     [theme.breakpoints.up('md')]: {
       position: 'fixed',
-      left: 0,
+      left: RAIL_WIDTH,
       top: 0,
       height: `calc(100% - ${theme.spacing(3)})`,
       width: theme.dimensions.drawerWidthDesktop,
@@ -69,9 +71,13 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(0.75),
     padding: theme.spacing(0, 2, 1.5),
   },
-  footer: {
-    pointerEvents: 'auto',
-    zIndex: 5,
+  rail: {
+    position: 'fixed',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: RAIL_WIDTH,
+    zIndex: 6,
   },
   middle: {
     flex: 1,
@@ -230,19 +236,22 @@ const MainPage = () => {
             </Paper>
           )}
         </div>
-        {desktop && !features.disableTabs && (
-          <div className={classes.footer}>
-            <BottomMenu />
-          </div>
-        )}
       </div>
+      {desktop && !features.disableTabs && (
+        <div className={classes.rail}>
+          <BottomMenu vertical />
+        </div>
+      )}
       <EventsDrawer open={eventsOpen} onClose={() => setEventsOpen(false)} />
       {selectedDeviceId && !features.disableStatusCard && (
         <StatusCard
           deviceId={selectedDeviceId}
           position={selectedPosition}
           onClose={() => dispatch(devicesActions.selectId(null))}
-          desktopPadding={features.disableDeviceList ? 0 : theme.dimensions.drawerWidthDesktop}
+          desktopPadding={`${
+            (features.disableDeviceList ? 0 : parseInt(theme.dimensions.drawerWidthDesktop, 10)) +
+            (features.disableTabs ? 0 : RAIL_WIDTH)
+          }px`}
           wide={desktop}
         />
       )}

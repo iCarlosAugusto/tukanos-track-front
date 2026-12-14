@@ -24,7 +24,8 @@ import { useRestriction } from '../util/permissions';
 import { nativePostMessage } from './NativeInterface';
 import { useRentalHome } from '../util/rentalHome';
 
-const BottomMenu = () => {
+// Tukanos: `vertical` is the icon rail on the left of the desktop map.
+const BottomMenu = ({ vertical = false }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
@@ -135,12 +136,28 @@ const BottomMenu = () => {
   };
 
   return (
-    <Paper square elevation={3}>
+    <Paper
+      square
+      elevation={vertical ? 0 : 3}
+      sx={vertical ? { height: '100%', borderRight: 1, borderColor: 'divider' } : undefined}
+    >
       <BottomNavigation
         value={currentSelection()}
         onChange={handleSelection}
         showLabels
-        sx={{ '& .MuiBottomNavigationAction-root': { minWidth: 0, px: 0.5 } }}
+        sx={{
+          '& .MuiBottomNavigationAction-root': { minWidth: 0, px: 0.5 },
+          ...(vertical && {
+            flexDirection: 'column',
+            justifyContent: 'flex-start',
+            height: 'auto',
+            width: 72,
+            gap: 1,
+            py: 1.5,
+            backgroundColor: 'transparent',
+            '& .MuiBottomNavigationAction-root': { minWidth: 0, flex: 'none', py: 1 },
+          }),
+        }}
       >
         {rentalHome && (
           <BottomNavigationAction label={t('rentalToday')} icon={<DashboardIcon />} value="today" />
