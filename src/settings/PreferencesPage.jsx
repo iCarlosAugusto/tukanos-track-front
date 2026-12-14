@@ -460,6 +460,60 @@ const PreferencesPage = () => {
                       slotProps={{ htmlInput: { min: 1, max: 99 } }}
                     />
                   )}
+                  <FormGroup>
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={!!attributes.rentalWhatsappPayment}
+                          onChange={(e) =>
+                            setAttributes({
+                              ...attributes,
+                              rentalWhatsappPayment: e.target.checked,
+                            })
+                          }
+                        />
+                      }
+                      label={t('rentalWhatsappPayment')}
+                    />
+                  </FormGroup>
+                  {attributes.rentalWhatsappPayment && (
+                    <>
+                      <Typography variant="body2" color="textSecondary">
+                        {t('rentalWhatsappPaymentHelp')}
+                      </Typography>
+                      <FormGroup>
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={!!attributes.rentalPaymentBlock}
+                              onChange={(e) =>
+                                setAttributes({
+                                  ...attributes,
+                                  rentalPaymentBlock: e.target.checked,
+                                })
+                              }
+                            />
+                          }
+                          label={t('rentalPaymentBlock')}
+                        />
+                      </FormGroup>
+                    </>
+                  )}
+                  {attributes.rentalWhatsappPayment && attributes.rentalPaymentBlock && (
+                    <TextField
+                      type="number"
+                      value={attributes.rentalPaymentBlockHours ?? 24}
+                      onChange={(e) =>
+                        setAttributes({
+                          ...attributes,
+                          rentalPaymentBlockHours: Math.max(1, Number(e.target.value) || 1),
+                        })
+                      }
+                      label={t('rentalPaymentBlockHours')}
+                      helperText={t('rentalPaymentBlockHelp')}
+                      slotProps={{ htmlInput: { min: 1 } }}
+                    />
+                  )}
                 </AccordionDetails>
               </Accordion>
             )}
