@@ -63,7 +63,7 @@ const useStyles = makeStyles()((theme) => ({
   listBox: {
     flex: 1,
     minWidth: 0,
-    height: '100%',
+    minHeight: 0,
   },
   chips: {
     display: 'flex',
@@ -97,6 +97,21 @@ const useStyles = makeStyles()((theme) => ({
     [theme.breakpoints.up('md')]: {
       borderRadius: `0 0 ${theme.shape.borderRadius * 2}px ${theme.shape.borderRadius * 2}px`,
     },
+    [theme.breakpoints.down('md')]: {
+      alignSelf: 'end',
+      height: '45%',
+      flexDirection: 'column',
+      borderRadius: '20px 20px 0 0',
+      borderTop: `1px solid ${theme.palette.divider}`,
+    },
+  },
+  handle: {
+    width: 40,
+    height: 4,
+    borderRadius: 4,
+    margin: theme.spacing(1, 'auto', 0),
+    flex: 'none',
+    backgroundColor: theme.palette.divider,
   },
 }));
 
@@ -146,7 +161,8 @@ const MainPage = () => {
     noSignal: t('mapNoSignal'),
   };
 
-  const [devicesOpen, setDevicesOpen] = useState(desktop);
+  // Tukanos: on the phone the list is a sheet over the bottom of the map, open by default.
+  const [devicesOpen, setDevicesOpen] = useState(true);
   const [eventsOpen, setEventsOpen] = useState(false);
 
   const onEventsClick = useCallback(() => setEventsOpen(true), [setEventsOpen]);
@@ -229,6 +245,7 @@ const MainPage = () => {
               className={classes.contentList}
               style={devicesOpen || firstDevice ? {} : { visibility: 'hidden' }}
             >
+              {!desktop && <div className={classes.handle} />}
               {firstDevice && <FirstDeviceCard />}
               <div className={classes.listBox} style={firstDevice ? { display: 'none' } : {}}>
                 <DeviceList devices={listDevices} />
