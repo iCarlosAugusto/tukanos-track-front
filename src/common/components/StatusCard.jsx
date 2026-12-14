@@ -43,6 +43,55 @@ import fetchOrThrow from '../util/fetchOrThrow';
 dayjs.extend(relativeTime);
 
 const useStyles = makeStyles()((theme, { desktopPadding }) => ({
+  wideCard: {
+    width: `min(880px, calc(100vw - ${desktopPadding} - ${theme.spacing(6)}))`,
+  },
+  wideRows: {
+    gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+    rowGap: theme.spacing(1.5),
+  },
+  tile: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 2,
+    '& dd': {
+      textAlign: 'left',
+      fontWeight: 600,
+      fontSize: '1rem',
+    },
+    '& dt': {
+      fontSize: '0.6875rem',
+      textTransform: 'uppercase',
+      letterSpacing: '0.08em',
+    },
+  },
+  wideActions: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: theme.spacing(1),
+    padding: theme.spacing(1.5, 2),
+  },
+  wideAction: {
+    flexDirection: 'row',
+    gap: theme.spacing(0.75),
+    padding: theme.spacing(0.75, 1.75),
+    minHeight: 40,
+    borderRadius: 999,
+    border: `1px solid ${theme.palette.divider}`,
+    color: theme.palette.text.primary,
+    '& span': {
+      fontSize: '0.8125rem',
+    },
+  },
+  primaryAction: {
+    backgroundColor: theme.palette.primary.main,
+    borderColor: theme.palette.primary.main,
+    color: theme.palette.primary.contrastText,
+    '&:hover': {
+      backgroundColor: theme.palette.primary.dark,
+      color: theme.palette.primary.contrastText,
+    },
+  },
   card: {
     pointerEvents: 'auto',
     width: theme.dimensions.popupMaxWidth,
@@ -176,18 +225,34 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
   },
 }));
 
-const ActionButton = ({ icon, label, onClick, disabled }) => {
-  const { classes } = useStyles({ desktopPadding: 0 });
+const ActionButton = ({ icon, label, onClick, disabled, wide, primary }) => {
+  const { classes, cx } = useStyles({ desktopPadding: 0 });
   return (
-    <ButtonBase className={classes.action} onClick={onClick} disabled={disabled}>
+    <ButtonBase
+      className={cx(
+        classes.action,
+        wide && classes.wideAction,
+        wide && primary && classes.primaryAction,
+      )}
+      onClick={onClick}
+      disabled={disabled}
+    >
       {icon}
       <span className={classes.actionLabel}>{label}</span>
     </ButtonBase>
   );
 };
 
-const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPadding = 0 }) => {
-  const { classes } = useStyles({ desktopPadding });
+// Tukanos: `wide` is the map's desktop layout (wide card under the map, values as tiles).
+const StatusCard = ({
+  deviceId,
+  position,
+  onClose,
+  disableActions,
+  desktopPadding = 0,
+  wide = false,
+}) => {
+  const { classes, cx } = useStyles({ desktopPadding });
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const t = useTranslation();
@@ -276,7 +341,7 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
             cancel="button"
             style={{ position: 'relative' }}
           >
-            <Card elevation={6} className={classes.card}>
+            <Card elevation={6} className={cx(classes.card, wide && classes.wideCard)}>
               {deviceImage && (
                 <CardMedia
                   className={`draggable-header ${classes.media}`}
@@ -334,13 +399,24 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
                     </Typography>
                   )}
                   {rowKeys.length > 0 && (
-                    <dl className={classes.rows}>
-                      {rowKeys.map((key) => (
-                        <Fragment key={key}>
-                          <dt className={classes.label}>{positionAttributes[key]?.name || key}</dt>
-                          <dd className={classes.value}>{renderValue(key)}</dd>
-                        </Fragment>
-                      ))}
+                    <dl className={cx(classes.rows, wide && classes.wideRows)}>
+                      {rowKeys.map((key) =>
+                        wide ? (
+                          <div key={key} className={classes.tile}>
+                            <dt className={classes.label}>
+                              {positionAttributes[key]?.name || key}
+                            </dt>
+                            <dd className={classes.value}>{renderValue(key)}</dd>
+                          </div>
+                        ) : (
+                          <Fragment key={key}>
+                            <dt className={classes.label}>
+                              {positionAttributes[key]?.name || key}
+                            </dt>
+                            <dd className={classes.value}>{renderValue(key)}</dd>
+                          </Fragment>
+                        ),
+                      )}
                     </dl>
                   )}
                   <Link
@@ -360,23 +436,27 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
 
               {!disableActions && <EngineLockControl deviceId={deviceId} position={position} />}
 
-              <div className={classes.actions}>
+              <div className={wide ? classes.wideActions : classes.actions}>
                 {!disableActions && (
                   <>
                     <ActionButton
                       icon={<RouteIcon fontSize="small" />}
                       label={t('statusCardRoute')}
+                      wide={wide}
+                      primary
                       onClick={() => navigate(`/replay?deviceId=${deviceId}`)}
                       disabled={!position}
                     />
                     <ActionButton
                       icon={<SendIcon fontSize="small" />}
                       label={t('statusCardCommands')}
+                      wide={wide}
                       onClick={() => navigate(`/settings/device/${deviceId}/command`)}
                     />
                     <ActionButton
                       icon={<EditIcon fontSize="small" />}
                       label={t('sharedEdit')}
+                      wide={wide}
                       onClick={() => navigate(`/settings/device/${deviceId}`)}
                       disabled={deviceReadonly}
                     />
@@ -385,6 +465,7 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
                 <ActionButton
                   icon={<MoreHorizIcon fontSize="small" />}
                   label={t('statusCardMore')}
+                  wide={wide}
                   onClick={(e) => setAnchorEl(e.currentTarget)}
                   disabled={!position && !canShare && !canRemove}
                 />
