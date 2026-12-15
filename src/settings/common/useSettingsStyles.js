@@ -15,8 +15,6 @@ export default makeStyles()((theme) => ({
     [theme.breakpoints.up('md')]: {
       '&&': {
         maxWidth: 960,
-        marginLeft: 0,
-        paddingLeft: theme.spacing(2),
       },
       '& .MuiAccordionDetails-root': {
         display: 'grid',
