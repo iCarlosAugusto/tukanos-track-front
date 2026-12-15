@@ -1,5 +1,5 @@
 import { useEmployee } from '../util/employee';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   AppBar,
   Breadcrumbs,
@@ -158,7 +158,7 @@ const PageLayout = ({ menu, breadcrumbs, alwaysShow = false, children, header = 
   const [miniVariant, setMiniVariant] = useState(false);
   const { classes } = useStyles({ miniVariant });
   const theme = useTheme();
-  const { pathname } = useLocation();
+  const { key: locationKey } = useLocation();
 
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
 
@@ -169,9 +169,14 @@ const PageLayout = ({ menu, breadcrumbs, alwaysShow = false, children, header = 
 
   const employee = useEmployee();
 
-  useEffect(() => {
+  // Closes the mobile menu after any navigation, the current page's item included, but not on the
+  // first render: an effect here also ran on mount, closing the menu that ?menu=true had just
+  // opened, and the drawer then stayed mounted as an invisible layer that took every touch.
+  const [drawerLocationKey, setDrawerLocationKey] = useState(locationKey);
+  if (drawerLocationKey !== locationKey) {
+    setDrawerLocationKey(locationKey);
     setOpenDrawer(false);
-  }, [pathname]);
+  }
 
   if (employee && !alwaysShow) {
     return <div style={{ height: '100%', overflow: 'auto' }}>{children}</div>;
