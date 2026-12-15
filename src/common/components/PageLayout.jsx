@@ -1,5 +1,5 @@
 import { useEmployee } from '../util/employee';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AppBar,
   Breadcrumbs,
@@ -15,7 +15,7 @@ import { makeStyles } from 'tss-react/mui';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import MenuIcon from '@mui/icons-material/Menu';
-import { Link as RouterLink, useSearchParams } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from './LocalizationProvider';
 import BrandMark from './BrandMark';
 import { PageActionsContext } from './PageActions';
@@ -62,6 +62,7 @@ const useStyles = makeStyles()((theme, { miniVariant }) => ({
   },
   content: {
     flexGrow: 1,
+    minHeight: 0,
     alignItems: 'stretch',
     display: 'flex',
     flexDirection: 'column',
@@ -153,10 +154,11 @@ const PageTitle = ({ breadcrumbs }) => {
   );
 };
 
-const PageLayout = ({ menu, breadcrumbs, children, header = true }) => {
+const PageLayout = ({ menu, breadcrumbs, alwaysShow = false, children, header = true }) => {
   const [miniVariant, setMiniVariant] = useState(false);
   const { classes } = useStyles({ miniVariant });
   const theme = useTheme();
+  const { pathname } = useLocation();
 
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
 
@@ -165,7 +167,15 @@ const PageLayout = ({ menu, breadcrumbs, children, header = true }) => {
   const [openDrawer, setOpenDrawer] = useState(!desktop && searchParams.has('menu'));
   const [actionsNode, setActionsNode] = useState(null);
 
-  if (useEmployee()) return <div style={{ height: '100%', overflow: 'auto' }}>{children}</div>;
+  const employee = useEmployee();
+
+  useEffect(() => {
+    setOpenDrawer(false);
+  }, [pathname]);
+
+  if (employee && !alwaysShow) {
+    return <div style={{ height: '100%', overflow: 'auto' }}>{children}</div>;
+  }
   const toggleDrawer = () => setMiniVariant(!miniVariant);
 
   return (

@@ -1,8 +1,28 @@
 import { nativePostMessage } from './common/components/NativeInterface';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Alert, Box, Button, Stack, Typography } from '@mui/material';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import {
+  Alert,
+  Box,
+  Divider,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Typography,
+} from '@mui/material';
+import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import PageLayout from './common/components/PageLayout';
+import MenuItem from './common/components/MenuItem';
+import {
+  CashierIcon,
+  ContractsIcon,
+  InstallmentsIcon,
+  MaintenanceIcon,
+  MapPinIcon,
+  VehiclesIcon,
+} from './common/components/NavigationIcons';
 import { useTranslation } from './common/components/LocalizationProvider';
 import { can, modules } from './common/util/employee';
 import { useAsyncTask } from './reactHelper';
@@ -20,10 +40,24 @@ const paths = {
   maintenance: '/settings/maintenances',
 };
 
+const prefixes = {
+  devices: '/settings/device',
+  rentals: '/settings/rental',
+  finance: '/settings/cashier',
+  maintenance: '/settings/maintenance',
+};
+
+const icons = {
+  tracking: <MapPinIcon />,
+  devices: <VehiclesIcon />,
+  rentals: <ContractsIcon />,
+  finance: <CashierIcon />,
+  maintenance: <MaintenanceIcon />,
+};
+
 const EmployeeApp = ({ user }) => {
   const t = useTranslation();
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const { pathname } = useLocation();
   const [positions, setPositions] = useState([]);
   const [loaded, setLoaded] = useState(false);
@@ -100,42 +134,47 @@ const EmployeeApp = ({ user }) => {
     ) : (
       <Alert severity="info">{t('employeeNoPosition')}</Alert>
     );
-  return (
-    <Stack sx={{ height: '100%', overflow: 'hidden' }}>
-      <Stack
-        direction="row"
-        gap={1}
-        sx={{
-          p: 1,
-          overflowX: 'auto',
-          flexShrink: 0,
-          whiteSpace: 'nowrap',
-          '& button': { flexShrink: 0 },
-        }}
-      >
+  const isSelected = (key) =>
+    key === 'tracking' ? pathname === '/' : pathname.startsWith(prefixes[key]);
+  const activeTitle = pathname.startsWith('/settings/installments')
+    ? 'rentalInstallments'
+    : visible.find(([key]) => isSelected(key))?.[1] || visible[0]?.[1] || 'employeeAccess';
+  const menu = (
+    <>
+      <List>
         {visible.map(([key, title]) => (
-          <Button
+          <MenuItem
             key={key}
-            variant={paths[key] === pathname ? 'contained' : 'text'}
-            onClick={() => navigate(paths[key])}
-          >
-            {t(title)}
-          </Button>
+            title={t(title)}
+            link={paths[key]}
+            icon={icons[key]}
+            selected={isSelected(key)}
+          />
         ))}
         {can(user, 'finance.view') && (
-          <Button
-            variant={pathname === '/settings/installments' ? 'contained' : 'text'}
-            onClick={() => navigate('/settings/installments')}
-          >
-            {t('rentalInstallments')}
-          </Button>
+          <MenuItem
+            title={t('rentalInstallments')}
+            link="/settings/installments"
+            icon={<InstallmentsIcon />}
+            selected={pathname.startsWith('/settings/installments')}
+          />
         )}
-        <Button sx={{ ml: 'auto' }} onClick={logout}>
-          {t('loginLogout')}
-        </Button>
-      </Stack>
+      </List>
+      <Divider />
+      <List>
+        <ListItemButton onClick={logout}>
+          <ListItemIcon>
+            <ExitToAppIcon />
+          </ListItemIcon>
+          <ListItemText primary={t('loginLogout')} sx={{ whiteSpace: 'nowrap' }} />
+        </ListItemButton>
+      </List>
+    </>
+  );
+  return (
+    <PageLayout menu={menu} breadcrumbs={[activeTitle]} alwaysShow header={false}>
       <Box sx={{ flex: 1, minHeight: 0, position: 'relative' }}>{content}</Box>
-    </Stack>
+    </PageLayout>
   );
 };
 export default EmployeeApp;
