@@ -105,6 +105,8 @@ const DevicePage = () => {
                   onChange={(event) => setItem({ ...item, groupId: Number(event.target.value) })}
                   endpoint="api/groups"
                   label={t('groupParent')}
+                  createPath="/settings/group"
+                  createTitle={t('selectAddGroup')}
                 />
               )}
               <TextField
@@ -139,6 +141,8 @@ const DevicePage = () => {
                   onChange={(event) => setItem({ ...item, calendarId: Number(event.target.value) })}
                   endpoint="api/calendars"
                   label={t('sharedCalendar')}
+                  createPath="/settings/calendar"
+                  createTitle={t('selectAddCalendar')}
                 />
               )}
               <TextField

@@ -61,6 +61,8 @@ const GroupPage = () => {
                 onChange={(event) => setItem({ ...item, groupId: Number(event.target.value) })}
                 endpoint="api/groups"
                 label={t('groupParent')}
+                createPath="/settings/group"
+                createTitle={t('selectAddGroup')}
               />
             </AccordionDetails>
           </Accordion>

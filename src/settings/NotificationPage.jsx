@@ -20,10 +20,12 @@ import SettingsMenu from './components/SettingsMenu';
 import { useCatch } from '../reactHelper';
 import useSettingsStyles from './common/useSettingsStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import { useRestriction } from '../common/util/permissions';
 
 const NotificationPage = () => {
   const { classes } = useSettingsStyles();
   const t = useTranslation();
+  const limitCommands = useRestriction('limitCommands');
 
   const [item, setItem] = useState();
 
@@ -114,6 +116,8 @@ const NotificationPage = () => {
                   endpoint="api/commands"
                   titleGetter={(it) => it.description}
                   label={t('sharedSavedCommand')}
+                  createPath={!limitCommands ? '/settings/command' : undefined}
+                  createTitle={t('selectAddCommand')}
                 />
               )}
               <Button
@@ -152,6 +156,8 @@ const NotificationPage = () => {
                 onChange={(e) => setItem({ ...item, calendarId: Number(e.target.value) })}
                 endpoint="api/calendars"
                 label={t('sharedCalendar')}
+                createPath="/settings/calendar"
+                createTitle={t('selectAddCalendar')}
               />
               {['geofenceEnter', 'geofenceExit', 'geofenceCrossed'].includes(item.type) && (
                 <SelectField
@@ -170,6 +176,8 @@ const NotificationPage = () => {
                   endpoint="api/geofences"
                   keyGetter={(it) => String(it.id)}
                   label={t('sharedGeofences')}
+                  createPath="/geofences"
+                  createTitle={t('selectAddGeofence')}
                 />
               )}
               <FormGroup>

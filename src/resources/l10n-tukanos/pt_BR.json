@@ -695,5 +695,11 @@
   "mapRouteHide": "Ocultar trajeto",
   "mapRouteNoHistory": "O veículo ainda não tem um trajeto registrado.",
   "mapNoPosition": "Sem posição ainda",
-  "mapOpenFreeMapDark": "OpenFreeMap escuro"
+  "mapOpenFreeMapDark": "OpenFreeMap escuro",
+  "selectAddDriver": "Adicionar novo motorista",
+  "selectAddVehicle": "Adicionar novo veículo",
+  "selectAddGroup": "Adicionar novo grupo",
+  "selectAddCalendar": "Adicionar novo calendário",
+  "selectAddCommand": "Adicionar novo comando salvo",
+  "selectAddGeofence": "Adicionar nova cerca virtual"
 }

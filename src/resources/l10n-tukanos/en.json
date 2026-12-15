@@ -695,5 +695,11 @@
   "mapRouteHide": "Hide route",
   "mapRouteNoHistory": "The vehicle has no recorded route yet.",
   "mapNoPosition": "No position yet",
-  "mapOpenFreeMapDark": "OpenFreeMap Dark"
+  "mapOpenFreeMapDark": "OpenFreeMap Dark",
+  "selectAddDriver": "Add new driver",
+  "selectAddVehicle": "Add new vehicle",
+  "selectAddGroup": "Add new group",
+  "selectAddCalendar": "Add new calendar",
+  "selectAddCommand": "Add new saved command",
+  "selectAddGeofence": "Add new geofence"
 }

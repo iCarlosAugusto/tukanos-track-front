@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Container,
   Button,
@@ -15,6 +15,7 @@ import { useTranslation } from '../../common/components/LocalizationProvider';
 import PageLayout from '../../common/components/PageLayout';
 import useSettingsStyles from '../common/useSettingsStyles';
 import fetchOrThrow from '../../common/util/fetchOrThrow';
+import { FormDraftContext } from '../../common/util/formDraft';
 
 const EditItemView = ({
   children,
@@ -29,6 +30,7 @@ const EditItemView = ({
   maxWidth = 'xs',
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { classes } = useSettingsStyles();
   const t = useTranslation();
 
@@ -38,7 +40,11 @@ const EditItemView = ({
   useAsyncTask(
     async ({ signal }) => {
       if (!item) {
-        if (id) {
+        // Tukanos: back from creating an item a select needed, the form is as it was left.
+        const draft = location.state?.formDraft;
+        if (draft) {
+          setItem(draft);
+        } else if (id) {
           const response = await fetchOrThrow(`api/${endpoint}/${id}`, { signal });
           setItem(await response.json());
         } else {
@@ -46,8 +52,14 @@ const EditItemView = ({
         }
       }
     },
-    [id, item, defaultItem, endpoint, setItem],
+    [id, item, defaultItem, endpoint, setItem, location.state],
   );
+
+  const keepFormDraft = useCallback(() => {
+    if (item) {
+      navigate(location, { replace: true, state: { ...location.state, formDraft: item } });
+    }
+  }, [item, location, navigate]);
 
   const handleSave = useCatch(async () => {
     let url = `api/${endpoint}`;
@@ -74,41 +86,48 @@ const EditItemView = ({
   });
 
   return (
-    <PageLayout menu={menu} breadcrumbs={breadcrumbs}>
-      <Container maxWidth={maxWidth} className={classes.container}>
-        {item ? (
-          children
-        ) : (
-          <Accordion defaultExpanded>
-            <AccordionSummary>
-              <Typography variant="subtitle1">
-                <Skeleton width="10em" />
-              </Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              {[...Array(3)].map((_, i) => (
-                <Skeleton key={-i} width="100%">
-                  <TextField />
-                </Skeleton>
-              ))}
-            </AccordionDetails>
-          </Accordion>
-        )}
-        <div className={classes.buttons}>
-          <Button color="primary" variant="outlined" onClick={() => navigate(-1)} disabled={!item}>
-            {t('sharedCancel')}
-          </Button>
-          <Button
-            color="primary"
-            variant="contained"
-            onClick={handleSave}
-            disabled={saving || !item || !validate()}
-          >
-            {t('sharedSave')}
-          </Button>
-        </div>
-      </Container>
-    </PageLayout>
+    <FormDraftContext value={keepFormDraft}>
+      <PageLayout menu={menu} breadcrumbs={breadcrumbs}>
+        <Container maxWidth={maxWidth} className={classes.container}>
+          {item ? (
+            children
+          ) : (
+            <Accordion defaultExpanded>
+              <AccordionSummary>
+                <Typography variant="subtitle1">
+                  <Skeleton width="10em" />
+                </Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={-i} width="100%">
+                    <TextField />
+                  </Skeleton>
+                ))}
+              </AccordionDetails>
+            </Accordion>
+          )}
+          <div className={classes.buttons}>
+            <Button
+              color="primary"
+              variant="outlined"
+              onClick={() => navigate(-1)}
+              disabled={!item}
+            >
+              {t('sharedCancel')}
+            </Button>
+            <Button
+              color="primary"
+              variant="contained"
+              onClick={handleSave}
+              disabled={saving || !item || !validate()}
+            >
+              {t('sharedSave')}
+            </Button>
+          </div>
+        </Container>
+      </PageLayout>
+    </FormDraftContext>
   );
 };
 

@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Autocomplete, TextField, Chip } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { Autocomplete, TextField, Chip, createFilterOptions } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import { makeStyles } from 'tss-react/mui';
 import { useAsyncTask } from '../../reactHelper';
 import fetchOrThrow from '../util/fetchOrThrow';
+import { useRestriction } from '../util/permissions';
+import { useKeepFormDraft } from '../util/formDraft';
+import { useTranslation } from './LocalizationProvider';
 
-const useStyles = makeStyles()(() => ({
+const useStyles = makeStyles()((theme) => ({
   autocompleteMultiple: {
     '& .MuiAutocomplete-inputRoot': {
       flexWrap: 'nowrap',
@@ -19,7 +24,18 @@ const useStyles = makeStyles()(() => ({
       whiteSpace: 'nowrap',
     },
   },
+  createOption: {
+    color: theme.palette.primary.main,
+    fontWeight: 500,
+    gap: theme.spacing(1),
+    borderTop: `1px solid ${theme.palette.divider}`,
+  },
 }));
+
+// Tukanos: the last option of a select can lead to the page that creates a new item.
+const CREATE_OPTION = { createOption: true };
+const isCreate = (option) => option === CREATE_OPTION;
+const defaultFilterOptions = createFilterOptions();
 
 const SelectField = ({
   label,
@@ -37,18 +53,34 @@ const SelectField = ({
   placeholder,
   singleLine,
   allValue,
+  createPath,
+  createTitle,
 }) => {
   const { classes } = useStyles();
+  const t = useTranslation();
+  const navigate = useNavigate();
+  const keepFormDraft = useKeepFormDraft();
+  const readonly = useRestriction('readonly');
   const [items, setItems] = useState();
 
+  const canCreate = Boolean(createPath) && !readonly;
+
+  const handleCreate = () => {
+    keepFormDraft?.();
+    navigate(createPath);
+  };
+
   const findOption = (option) => {
-    if (typeof option === 'object') {
+    if (option != null && typeof option === 'object') {
       return option;
     }
     return items.find((obj) => keyGetter(obj) === option);
   };
 
   const getOptionLabel = (option) => {
+    if (isCreate(option)) {
+      return createTitle || t('sharedAdd');
+    }
     option = findOption(option);
     return option ? titleGetter(option) : emptyTitle;
   };
@@ -75,18 +107,36 @@ const SelectField = ({
         size={singleLine ? 'small' : 'medium'}
         multiple={multiple}
         className={multiple && singleLine ? classes.autocompleteMultiple : undefined}
-        options={items}
+        options={canCreate ? [...items, CREATE_OPTION] : items}
+        filterOptions={(options, state) => {
+          const filtered = defaultFilterOptions(
+            options.filter((option) => !isCreate(option)),
+            state,
+          );
+          return canCreate ? [...filtered, CREATE_OPTION] : filtered;
+        }}
         getOptionLabel={getOptionLabel}
-        renderOption={({ key, ...props }, option) => (
-          <li key={keyGetter(option) || key} {...props}>
-            {titleGetter(option)}
-          </li>
-        )}
+        renderOption={({ key, className, ...props }, option) =>
+          isCreate(option) ? (
+            <li key="create-option" className={`${className} ${classes.createOption}`} {...props}>
+              <AddIcon fontSize="small" />
+              {getOptionLabel(option)}
+            </li>
+          ) : (
+            <li key={keyGetter(option) || key} className={className} {...props}>
+              {titleGetter(option)}
+            </li>
+          )
+        }
         isOptionEqualToValue={(option, selectedOption) =>
-          keyGetter(option) === keyGetter(selectedOption)
+          !isCreate(option) && keyGetter(option) === keyGetter(selectedOption)
         }
         value={autocompleteValue}
         onChange={(_, selectedValue) => {
+          if (multiple ? selectedValue.some(isCreate) : isCreate(selectedValue)) {
+            handleCreate();
+            return;
+          }
           if (multiple) {
             let nextValue = selectedValue.map((item) => keyGetter(item));
             if (allValue && nextValue.length > 1) {

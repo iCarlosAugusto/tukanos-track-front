@@ -515,6 +515,7 @@ const ContractFields = ({ item, setItem }) => {
   );
 
   const canEdit = useCan('rentals.edit');
+  const canCreateDevice = useCan('devices.create');
   const editable = isOpen(item) && (!item.id || canEdit);
   const targetsLocked = !editable || item.status === 'active';
   const billing = billingOf(item);
@@ -547,12 +548,16 @@ const ContractFields = ({ item, setItem }) => {
               onChange={(event) => setItem({ ...item, deviceId: Number(event.target.value) })}
               endpoint="api/devices"
               label={t('rentalVehicle')}
+              createPath={canCreateDevice ? '/settings/device' : undefined}
+              createTitle={t('selectAddVehicle')}
             />
             <SelectField
               value={item.driverId}
               onChange={(event) => setItem({ ...item, driverId: Number(event.target.value) })}
               endpoint="api/drivers"
               label={t('rentalRenter')}
+              createPath="/settings/driver"
+              createTitle={t('selectAddDriver')}
             />
           </>
         )}
