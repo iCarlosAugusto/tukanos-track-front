@@ -701,5 +701,15 @@
   "selectAddGroup": "Add new group",
   "selectAddCalendar": "Add new calendar",
   "selectAddCommand": "Add new saved command",
-  "selectAddGeofence": "Add new geofence"
+  "selectAddGeofence": "Add new geofence",
+  "selectNoItems": "Nothing registered yet",
+  "selectNoMatches": "No results",
+  "selectLoadError": "Could not load the list",
+  "selectRetry": "Try again",
+  "selectNoDrivers": "No drivers registered yet",
+  "selectNoVehicles": "No vehicles registered yet",
+  "selectNoGroups": "No groups registered yet",
+  "selectNoCalendars": "No calendars registered yet",
+  "selectNoCommands": "No saved commands yet",
+  "selectNoGeofences": "No geofences registered yet"
 }

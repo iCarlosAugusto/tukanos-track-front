@@ -71,6 +71,7 @@ const GeofencePage = () => {
                 label={t('sharedCalendar')}
                 createPath="/settings/calendar"
                 createTitle={t('selectAddCalendar')}
+                noItemsText={t('selectNoCalendars')}
               />
               <FormControlLabel
                 control={

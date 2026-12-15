@@ -701,5 +701,15 @@
   "selectAddGroup": "Adicionar novo grupo",
   "selectAddCalendar": "Adicionar novo calendário",
   "selectAddCommand": "Adicionar novo comando salvo",
-  "selectAddGeofence": "Adicionar nova cerca virtual"
+  "selectAddGeofence": "Adicionar nova cerca virtual",
+  "selectNoItems": "Nenhum item cadastrado",
+  "selectNoMatches": "Nenhum resultado",
+  "selectLoadError": "Não foi possível carregar a lista",
+  "selectRetry": "Tentar novamente",
+  "selectNoDrivers": "Nenhum motorista cadastrado",
+  "selectNoVehicles": "Nenhum veículo cadastrado",
+  "selectNoGroups": "Nenhum grupo cadastrado",
+  "selectNoCalendars": "Nenhum calendário cadastrado",
+  "selectNoCommands": "Nenhum comando salvo",
+  "selectNoGeofences": "Nenhuma cerca virtual cadastrada"
 }

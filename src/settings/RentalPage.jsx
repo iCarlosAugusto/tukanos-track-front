@@ -550,6 +550,7 @@ const ContractFields = ({ item, setItem }) => {
               label={t('rentalVehicle')}
               createPath={canCreateDevice ? '/settings/device' : undefined}
               createTitle={t('selectAddVehicle')}
+              noItemsText={t('selectNoVehicles')}
             />
             <SelectField
               value={item.driverId}
@@ -558,6 +559,7 @@ const ContractFields = ({ item, setItem }) => {
               label={t('rentalRenter')}
               createPath="/settings/driver"
               createTitle={t('selectAddDriver')}
+              noItemsText={t('selectNoDrivers')}
             />
           </>
         )}

@@ -63,6 +63,7 @@ const GroupPage = () => {
                 label={t('groupParent')}
                 createPath="/settings/group"
                 createTitle={t('selectAddGroup')}
+                noItemsText={t('selectNoGroups')}
               />
             </AccordionDetails>
           </Accordion>

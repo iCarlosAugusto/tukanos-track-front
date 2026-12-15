@@ -107,6 +107,7 @@ const DevicePage = () => {
                   label={t('groupParent')}
                   createPath="/settings/group"
                   createTitle={t('selectAddGroup')}
+                  noItemsText={t('selectNoGroups')}
                 />
               )}
               <TextField
@@ -143,6 +144,7 @@ const DevicePage = () => {
                   label={t('sharedCalendar')}
                   createPath="/settings/calendar"
                   createTitle={t('selectAddCalendar')}
+                  noItemsText={t('selectNoCalendars')}
                 />
               )}
               <TextField

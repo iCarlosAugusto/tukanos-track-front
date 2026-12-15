@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Container,
@@ -15,7 +15,7 @@ import { useTranslation } from '../../common/components/LocalizationProvider';
 import PageLayout from '../../common/components/PageLayout';
 import useSettingsStyles from '../common/useSettingsStyles';
 import fetchOrThrow from '../../common/util/fetchOrThrow';
-import { FormDraftContext } from '../../common/util/formDraft';
+import { FormDraftContext, storeCreatedItem } from '../../common/util/formDraft';
 
 const EditItemView = ({
   children,
@@ -55,12 +55,6 @@ const EditItemView = ({
     [id, item, defaultItem, endpoint, setItem, location.state],
   );
 
-  const keepFormDraft = useCallback(() => {
-    if (item) {
-      navigate(location, { replace: true, state: { ...location.state, formDraft: item } });
-    }
-  }, [item, location, navigate]);
-
   const handleSave = useCatch(async () => {
     let url = `api/${endpoint}`;
     if (id) {
@@ -75,9 +69,15 @@ const EditItemView = ({
         body: JSON.stringify(item),
       });
 
+      // Tukanos: an item created from a select's "add new" option goes back to that select.
+      const createToken = !id && location.state?.selectCreateToken;
+      const saved = onItemSaved || createToken ? await response.json() : null;
+      if (createToken) {
+        storeCreatedItem(createToken, saved);
+      }
       if (onItemSaved) {
         // Tukanos: awaited, so that work after the save (e.g. license photos) ends before leaving.
-        await onItemSaved(await response.json());
+        await onItemSaved(saved);
       }
       navigate(-1);
     } finally {
@@ -86,7 +86,7 @@ const EditItemView = ({
   });
 
   return (
-    <FormDraftContext value={keepFormDraft}>
+    <FormDraftContext value={item}>
       <PageLayout menu={menu} breadcrumbs={breadcrumbs}>
         <Container maxWidth={maxWidth} className={classes.container}>
           {item ? (

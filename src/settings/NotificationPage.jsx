@@ -118,6 +118,7 @@ const NotificationPage = () => {
                   label={t('sharedSavedCommand')}
                   createPath={!limitCommands ? '/settings/command' : undefined}
                   createTitle={t('selectAddCommand')}
+                  noItemsText={t('selectNoCommands')}
                 />
               )}
               <Button
@@ -158,6 +159,7 @@ const NotificationPage = () => {
                 label={t('sharedCalendar')}
                 createPath="/settings/calendar"
                 createTitle={t('selectAddCalendar')}
+                noItemsText={t('selectNoCalendars')}
               />
               {['geofenceEnter', 'geofenceExit', 'geofenceCrossed'].includes(item.type) && (
                 <SelectField
@@ -178,6 +180,7 @@ const NotificationPage = () => {
                   label={t('sharedGeofences')}
                   createPath="/geofences"
                   createTitle={t('selectAddGeofence')}
+                  noItemsText={t('selectNoGeofences')}
                 />
               )}
               <FormGroup>
