@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Paper, BottomNavigation, BottomNavigationAction, Badge } from '@mui/material';
+import { Paper, BottomNavigation, BottomNavigationAction, Badge, Tooltip } from '@mui/material';
 
 import PersonIcon from '@mui/icons-material/Person';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
@@ -14,6 +14,19 @@ import { useRentalHome } from '../util/rentalHome';
 import { MapPinIcon, ReportsIcon, SettingsIcon, TodayIcon } from './NavigationIcons';
 
 // Tukanos: `vertical` is the icon rail on the left of the desktop map.
+const RailAction = ({ vertical, label, ...props }) => {
+  const action = (
+    <BottomNavigationAction label={vertical ? undefined : label} aria-label={label} {...props} />
+  );
+  return vertical ? (
+    <Tooltip title={label} placement="right">
+      {action}
+    </Tooltip>
+  ) : (
+    action
+  );
+};
+
 const BottomMenu = ({ vertical = false, hideAccount = false }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -96,7 +109,7 @@ const BottomMenu = ({ vertical = false, hideAccount = false }) => {
       <BottomNavigation
         value={currentSelection()}
         onChange={handleSelection}
-        showLabels
+        showLabels={!vertical}
         sx={{
           '& .MuiBottomNavigationAction-root': { minWidth: 0, px: 0.5 },
           ...(vertical && {
@@ -107,14 +120,21 @@ const BottomMenu = ({ vertical = false, hideAccount = false }) => {
             gap: 1,
             py: 1.5,
             backgroundColor: 'transparent',
-            '& .MuiBottomNavigationAction-root': { minWidth: 0, flex: 'none', py: 1 },
+            '& .MuiBottomNavigationAction-root': { minWidth: 0, flex: 'none', py: 1.5 },
+            '& .MuiBottomNavigationAction-label': { display: 'none' },
           }),
         }}
       >
         {rentalHome && (
-          <BottomNavigationAction label={t('rentalToday')} icon={<TodayIcon />} value="today" />
+          <RailAction
+            vertical={vertical}
+            label={t('rentalToday')}
+            icon={<TodayIcon />}
+            value="today"
+          />
         )}
-        <BottomNavigationAction
+        <RailAction
+          vertical={vertical}
           label={t('mapTitle')}
           icon={
             <Badge color="error" variant="dot" overlap="circular" invisible={socket !== false}>
@@ -124,10 +144,16 @@ const BottomMenu = ({ vertical = false, hideAccount = false }) => {
           value="map"
         />
         {!disableReports && (
-          <BottomNavigationAction label={t('reportTitle')} icon={<ReportsIcon />} value="reports" />
+          <RailAction
+            vertical={vertical}
+            label={t('reportTitle')}
+            icon={<ReportsIcon />}
+            value="reports"
+          />
         )}
         {!readonly && (
-          <BottomNavigationAction
+          <RailAction
+            vertical={vertical}
             label={t('settingsTitle')}
             icon={<SettingsIcon />}
             value="settings"
@@ -135,13 +161,15 @@ const BottomMenu = ({ vertical = false, hideAccount = false }) => {
         )}
         {!hideAccount &&
           (readonly ? (
-            <BottomNavigationAction
+            <RailAction
+              vertical={vertical}
               label={t('loginLogout')}
               icon={<ExitToAppIcon />}
               value="logout"
             />
           ) : (
-            <BottomNavigationAction
+            <RailAction
+              vertical={vertical}
               label={t('settingsUser')}
               icon={<PersonIcon />}
               value="account"
