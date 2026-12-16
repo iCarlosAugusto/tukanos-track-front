@@ -15,7 +15,7 @@ const get = (server, user, key) => {
 };
 
 // Tukanos: a B2C account (not an administrator) sees a simpler panel, without the fleet features:
-// groups, drivers, maintenance, calendars, computed attributes, saved commands and protocols.
+// groups, drivers, calendars, computed attributes and protocols. Maintenance and saved commands stay.
 const isB2cAccount = (user) => Boolean(user && !user.administrator && user.accountType === 'b2c');
 
 const featureSelector = createSelector(
@@ -26,12 +26,11 @@ const featureSelector = createSelector(
     const disableStatusCard = get(server, user, 'ui.disableStatusCard');
     const disableDeviceList = get(server, user, 'ui.disableDeviceList');
     const disableTabs = get(server, user, 'ui.disableTabs');
-    const disableSavedCommands = b2c || get(server, user, 'ui.disableSavedCommands');
+    const disableSavedCommands = get(server, user, 'ui.disableSavedCommands');
     const disableAttributes = get(server, user, 'ui.disableAttributes');
     const disableVehicleFeatures = get(server, user, 'ui.disableVehicleFeatures');
     const disableDrivers = b2c || disableVehicleFeatures || get(server, user, 'ui.disableDrivers');
-    const disableMaintenance =
-      b2c || disableVehicleFeatures || get(server, user, 'ui.disableMaintenance');
+    const disableMaintenance = disableVehicleFeatures || get(server, user, 'ui.disableMaintenance');
     const disableGroups = b2c || get(server, user, 'ui.disableGroups');
     const disableEvents = get(server, user, 'ui.disableEvents');
     const disableComputedAttributes = b2c || get(server, user, 'ui.disableComputedAttributes');
