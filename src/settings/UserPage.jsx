@@ -8,6 +8,7 @@ import {
   AccordionDetails,
   Typography,
   FormControl,
+  FormHelperText,
   InputLabel,
   Select,
   MenuItem,
@@ -99,6 +100,12 @@ const UserPage = () => {
     manager &&
     currentUser.accountType === 'rental' &&
     (!item?.id || item.companyId === currentUser.id);
+
+  // Tukanos: only an administrator changes the account type (the server checks it as well). An
+  // employee and a renter follow the rental company: as "b2c" they would lose their access.
+  const accountType = item?.accountType || 'rental';
+  const accountTypeFixed = Boolean(item?.companyId || item?.driverId);
+
   const validate = () =>
     item &&
     item.name &&
@@ -337,6 +344,26 @@ const UserPage = () => {
               <Typography variant="subtitle1">{t('sharedPermissions')}</Typography>
             </AccordionSummary>
             <AccordionDetails className={classes.details}>
+              {admin && (
+                <FormControl disabled={accountTypeFixed}>
+                  <InputLabel id="user-account-type">{t('userAccountType')}</InputLabel>
+                  <Select
+                    labelId="user-account-type"
+                    label={t('userAccountType')}
+                    value={accountType}
+                    onChange={(e) => setItem({ ...item, accountType: e.target.value })}
+                  >
+                    <MenuItem value="rental">{t('userAccountRental')}</MenuItem>
+                    <MenuItem value="b2c">{t('userAccountB2c')}</MenuItem>
+                  </Select>
+                  <FormHelperText>
+                    {t(
+                      (accountTypeFixed && 'userAccountFixedHelp') ||
+                        (accountType === 'b2c' ? 'userAccountB2cHelp' : 'userAccountRentalHelp'),
+                    )}
+                  </FormHelperText>
+                </FormControl>
+              )}
               <TextField
                 label={t('userExpirationTime')}
                 type="date"
